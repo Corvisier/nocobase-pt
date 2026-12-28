@@ -30,6 +30,8 @@ import {
 import { MultiAssociationAccessors, Transaction, ValidationError } from 'sequelize';
 import EventEmitter from 'events';
 import { ImportValidationError, ImportError } from '../errors';
+import { HeaderMismatchDiagnostics } from './header-mismatch-error';
+import { getTemplateHeaderRowNumber } from '../../common/template-layout';
 import { Context } from '@nocobase/actions';
 import _ from 'lodash';
 import { Logger } from '@nocobase/logger';
@@ -57,9 +59,9 @@ export type ImporterOptions = {
   filePath?: string;
   chunkSize?: number;
   explain?: string;
+  templateHeaderRow?: number;
   repository?: any;
   logger?: Logger;
-  rowDefaultValues?: Record<string, any>;
 };
 
 export type RunOptions = {
@@ -448,20 +450,18 @@ export class XlsxImporter extends EventEmitter {
     // (including errors thrown by toValue() during row parsing, before performInsert)
     // always triggers a rollback of the per-chunk transaction.
     const rows = [];
-    // Tracks which row in the current chunk is being parsed, so DB-level errors that
-    // surface after parsing can still report a meaningful row index.
-    let inChunkRowIndex = 0;
+    // Tracks which row in the current chunk is being parsed. It is reset to null once parsing is done, because the
+    // insert below covers every row of the chunk at once.
+    let inChunkRowIndex: number | null = null;
     try {
       for (let i = 0; i < chunkRows.length; i++) {
         inChunkRowIndex = i;
         const row = chunkRows[i];
         const rowValues = {};
         await this.handleRowValuesWithColumns(row, rowValues, chunkRunOptions, columns, chunkStartRowIndex + i);
-        rows.push({
-          ...(this.options.rowDefaultValues || {}),
-          ...rowValues,
-        });
+        rows.push(rowValues);
       }
+      inChunkRowIndex = null;
 
       await this.loggerService.measureExecutedTime(
         async () =>
@@ -493,22 +493,27 @@ export class XlsxImporter extends EventEmitter {
         throw new Error(`${translate('Unique constraint error, fields:')} ${JSON.stringify(error.fields)}`);
       }
 
-      // For DB-level errors raised by bulkCreate we cannot know which row triggered
-      // the failure, so we report the first row of the chunk. Parse-time errors below
-      // bubble up via ImportValidationError above with their own precise rowIndex.
-      const failedRowIndex = chunkStartRowIndex + inChunkRowIndex;
+      // For DB-level errors raised by bulkCreate we cannot know which row triggered the failure, so a chunk with
+      // more than one row is reported as the range of rows it covers rather than as a single row.
+      const failedRowIndex = chunkStartRowIndex + (inChunkRowIndex ?? 0);
+      const endRowIndex =
+        inChunkRowIndex === null && chunkRows.length > 1 ? chunkStartRowIndex + chunkRows.length - 1 : undefined;
+      const rowData = endRowIndex ? undefined : chunkRows[inChunkRowIndex ?? 0];
       if (error.params?.rowIndex) {
         error.params.rowIndex = failedRowIndex;
       }
-      this.logger?.error(`Import error at row ${failedRowIndex}: ${error.message}`, {
+      const failedRows = endRowIndex ? `rows ${failedRowIndex}-${endRowIndex}` : `row ${failedRowIndex}`;
+      this.logger?.error(`Import error at ${failedRows}: ${error.message}`, {
         rowIndex: failedRowIndex,
-        rowData: chunkRows[inChunkRowIndex],
+        endRowIndex,
+        rowData,
         originalError: error.stack || error.toString(),
       });
 
-      throw new ImportError(`Import failed at row ${failedRowIndex}`, {
+      throw new ImportError(`Import failed at ${failedRows}`, {
         rowIndex: failedRowIndex,
-        rowData: chunkRows[inChunkRowIndex],
+        endRowIndex,
+        rowData,
         cause: error,
       });
     }
@@ -630,6 +635,15 @@ export class XlsxImporter extends EventEmitter {
     return str;
   }
 
+  protected createHeaderDiagnostics(expectedHeaders: string[]) {
+    const { templateHeaderRow } = this.options;
+    const row =
+      Number.isSafeInteger(templateHeaderRow) && templateHeaderRow > 0
+        ? templateHeaderRow
+        : getTemplateHeaderRowNumber(this.options);
+    return new HeaderMismatchDiagnostics(row, expectedHeaders);
+  }
+
   protected getExpectedHeaders(ctx?: Context): string[] {
     const columns = this.getColumnsByPermission(ctx);
     return columns.map((col) => col.title || col.defaultTitle);
@@ -649,9 +663,7 @@ export class XlsxImporter extends EventEmitter {
     const expectedHeaders = this.getExpectedHeaders(ctx);
     const { headerRowIndex, headers } = this.findAndValidateHeaders({ data, expectedHeaders });
     if (headerRowIndex === -1) {
-      throw new ImportValidationError('Headers not found. Expected headers: {{headers}}', {
-        headers: expectedHeaders.join(', '),
-      });
+      throw this.createHeaderDiagnostics(expectedHeaders).worksheetError(worksheet);
     }
     data = this.alignWithHeaders({ data, expectedHeaders, headerRowIndex });
     // Extract data rows
@@ -669,15 +681,19 @@ export class XlsxImporter extends EventEmitter {
     data: string[][];
     expectedHeaders: string[];
     headerRowIndex: number;
+    onMismatch?: () => Error;
   }): string[][] {
     const { data, expectedHeaders, headerRowIndex } = params;
     const headerRow = data[headerRowIndex];
     const keepCols = expectedHeaders.map((header) => headerRow.indexOf(header));
 
     if (keepCols.some((index) => index < 0)) {
-      throw new ImportValidationError('Headers not found. Expected headers: {{headers}}', {
-        headers: expectedHeaders.join(', '),
-      });
+      throw (
+        params.onMismatch?.() ??
+        new ImportValidationError('Headers not found. Expected headers: {{headers}}', {
+          headers: expectedHeaders.join(', '),
+        })
+      );
     }
 
     return data.map((row) => keepCols.map((i) => row[i]));

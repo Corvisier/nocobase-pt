@@ -15,6 +15,7 @@ import _ from 'lodash';
 import path from 'path';
 import { BackupManager, BackupSettings } from './managers/backup';
 import { RestoreManager } from './managers/restore';
+import { authenticateDownload } from './download-token';
 import backupCliResource from './resourcers/backup-cli';
 import backupsResource from './resourcers/backups';
 import {
@@ -48,13 +49,23 @@ export class PluginBackupsServer extends Plugin {
       this.#autoBackupTimer = await this.#createBackupTimer(model);
     });
 
+    // Apply the group switch to each role before merging, keeping its saved tab choices intact.
+    this.app.acl.on('role:snippets', (snippets: Set<string>) => {
+      if (snippets.has('!pm.backups')) {
+        snippets.add('!pm.backups.list');
+        snippets.add('!pm.backups.settings');
+      } else if (snippets.has('!pm.backups.list') && snippets.has('!pm.backups.settings')) {
+        snippets.add('!pm.backups');
+      }
+    });
+
     this.app.acl.registerSnippet({
       name: `pm.${this.name}.settings`,
       actions: [`${SETTINGS}:get`, `${SETTINGS}:update`],
     });
 
     this.app.acl.registerSnippet({
-      name: `pm.${this.name}`,
+      name: `pm.${this.name}.list`,
       actions: ['backups:*', 'backup:*'],
     });
   }
@@ -78,6 +89,8 @@ export class PluginBackupsServer extends Plugin {
         'id.$ne': 1,
       };
     });
+    this.app.resourceManager.use(authenticateDownload, { before: 'auth' });
+    this.app.acl.allow('backups', 'download', (ctx) => ctx.state.backupDownload === true);
     this.app.resourceManager.define(backupsResource);
     this.app.resourceManager.define(backupCliResource);
 

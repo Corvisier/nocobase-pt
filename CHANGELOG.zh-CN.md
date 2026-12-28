@@ -5,6 +5,962 @@
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/),
 并且本项目遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
+## [v2.2.66](https://github.com/nocobase/nocobase/compare/v2.2.65...v2.2.66) - 2026-12-27
+
+### 🐛 修复
+
+- **[client-v2]**
+  - 修复全高或指定高度的表格区块首次打开时重复创建数据行的问题。 ([#12599](https://github.com/nocobase/nocobase/pull/12599))
+
+  - 修复刷新页面后，关联区块未按筛选表单中的数字和布尔值进行筛选的问题。 ([#12564](https://github.com/nocobase/nocobase/pull/12564))
+
+- **[cli]** CLI 现使用 tar 8 解包插件和技能，并检查下载的 gzip 压缩包是否完整。 ([#12598](https://github.com/nocobase/nocobase/pull/12598))
+
+- **[undefined]**
+  - 工作流插件内置的 Joi 已升级至 17.13.9，MCP 服务端内置的 MCP SDK 已升级至 1.32.3。 ([#12596](https://github.com/nocobase/nocobase/pull/12596))
+
+  - MCP 服务端插件内置的 `@hono/node-server` 已升级至 2.1.13，包含 HTTP 请求处理相关的安全修复。 ([#12603](https://github.com/nocobase/nocobase/pull/12603))
+
+- **[AI 员工]** 限制登录用户只能通过按当前用户范围校验的任务操作访问 AI 工作流任务，防止通过通用创建/更新接口写入任意的用户关联。 ([#12594](https://github.com/nocobase/nocobase/pull/12594))
+
+- **[前端流引擎]** 修复了含记录选择器的弹窗复制为模板后，刷新页面或通过链接访问时可能无法打开的问题。 ([#12565](https://github.com/nocobase/nocobase/pull/12565))
+
+- **[数据源：主数据库]** 保存前校验数据表和字段配置中的标识符等参数值，保留原有 API 参数和自定义选项。 ([#12566](https://github.com/nocobase/nocobase/pull/12566))
+
+- **[权限控制]** 修复 `firstOrCreate` 与 `updateOrCreate`，`filterKeys` 仅用于查找已有记录，不能再绕过嵌套关联字段权限检查。保存方式和接口均不再支持使用关系字段和大字段判断记录是否存在。 ([#12600](https://github.com/nocobase/nocobase/pull/12600))
+
+- **[邮件管理]** 限制登录用户只能更新自己邮件的允许字段，防止通过邮件更新修改他人邮件或写入用户关联。
+
+## [v2.2.65](https://github.com/nocobase/nocobase/compare/v2.2.64...v2.2.65) - 2026-12-24
+
+### 🚀 优化
+
+- **[评论（已弃用）]** 插件管理器将自定义变量和旧版评论标记为已弃用，仅在已启用相应插件的应用中显示。 ([#12479](https://github.com/nocobase/nocobase/pull/12479))
+参考文档：[NocoBase 2.2 发布说明](https://www.nocobase.com/zh-CN/blog/2.2.0/)
+### 🐛 修复
+
+- **[server]** 已停用通过 Web API 安装和更新插件的功能。请使用命令行安装或更新插件。 ([#12489](https://github.com/nocobase/nocobase/pull/12489))
+参考文档：[插件管理器 API 参考](https://github.com/nocobase/nocobase/blob/170f96a81612114bbd02b0dc2f01579a1f0ae47d/packages/core/server/src/swagger/pm.ts)
+- **[用户认证]**
+  - 经典版登录后，如果回跳路径无效，系统会跳转到站内备用页面。 ([#12560](https://github.com/nocobase/nocobase/pull/12560))
+
+  - 密码登录时，账号或邮箱字段的类型不正确会返回参数校验提示。 ([#12562](https://github.com/nocobase/nocobase/pull/12562))
+
+- **[区块：甘特图]** 修复了 V2 甘特图区块中无法手动输入自定义列宽的问题。 ([#12469](https://github.com/nocobase/nocobase/pull/12469))
+
+- **[文件管理器]** 内置存储上传时必须提交文件。编辑或复制文件表的业务字段时，系统会忽略表单中的文件存储信息。 ([#12453](https://github.com/nocobase/nocobase/pull/12453))
+参考文档：[兼容性说明](#compatibility-notes)
+- **[AI 员工]** 修复在 AI 聊天框中逐个添加多个文件后发送消息时提示“无效的附件”的问题。 ([#12504](https://github.com/nocobase/nocobase/pull/12504))
+
+- **[操作：自定义请求]** 修复 V2 自定义请求的请求头、参数和请求体中选择的加密环境变量可能解析为空的问题。 ([#12470](https://github.com/nocobase/nocobase/pull/12470))
+
+- **[工作流：审批]** 在“数据保存前”模式下，有发起资格的用户即使没有业务表的新增权限，也能从待办中心发起审批或新建草稿。
+参考文档：[审批](https://github.com/nocobase/nocobase/blob/v2.2.64/docs/docs/cn/workflow/triggers/approval.md)
+## [v2.2.64](https://github.com/nocobase/nocobase/compare/v2.2.63...v2.2.64) - 2026-12-23
+
+### 🚀 优化
+
+- **[client]** 经典客户端的「添加菜单项」下拉菜单中，页面选项统一显示为「页面」，点击后创建 v2 页面。 ([#12351](https://github.com/nocobase/nocobase/pull/12351))
+
+### 🐛 修复
+
+- **[client-v2]** 修复关闭全局界面配置后，在审批表单中配置「子表格（弹窗编辑）」时表头缺少「字段」按钮的问题。 ([#12428](https://github.com/nocobase/nocobase/pull/12428))
+
+- **[前端流引擎]** 修复在未刷新的编辑窗口中保存字段或布局设置，可能导致已删除的区块重新出现且字段缺失的问题。 ([#12413](https://github.com/nocobase/nocobase/pull/12413))
+
+- **[操作：导入记录]** 导入 Excel 时数据库拒绝某一行，错误信息现在显示失败的行范围，而不是错误的行号。 ([#12290](https://github.com/nocobase/nocobase/pull/12290))
+
+- **[AI 员工]** 修复了 AI 聊天框区块中点击报告无法打开预览的问题。同一区块生成新报告时保留当前选中的报告。修复了流式消息导致图表反复渲染、切换版本时短暂显示旧版 HTML 的问题。 ([#12451](https://github.com/nocobase/nocobase/pull/12451))
+
+- **[版本控制]** 创建版本的默认快捷键改为 Windows 和 Linux 上的 Ctrl+Alt+V、macOS 上的 ⌘⌥V。除原默认组合外，已保存的自定义快捷键保持不变。
+参考文档：[版本控制](https://github.com/nocobase/nocobase/blob/1664e2a2183bffe8fedfb536a0507b674aefd554/docs/docs/cn/ops-management/version-control/index.md)
+- **[操作：导入记录 Pro]**
+  - Excel 异步导入无法确定具体出错行时，现会显示失败批次的行号范围，并修正后续批次的起始行号。
+
+  - 修复部分 XLSX 文件中工作表数据排在工作簿设置之前时，异步导入失败的问题。
+
+- **[工作流：审批]** 从待办中心发起审批或新建草稿时，需要具备目标数据表的新增权限。审批通过后才保存数据的流程也适用此规则。
+参考文档：[审批](https://github.com/nocobase/nocobase/blob/v2.2.63/docs/docs/cn/workflow/triggers/approval.md)
+## [v2.2.63](https://github.com/nocobase/nocobase/compare/v2.2.62...v2.2.63) - 2026-12-21
+
+### 🐛 修复
+
+- **[client]** 经典版隐藏无可访问子项的设置分组，并修复首个菜单为分组时设置首页可能空白的问题。 ([#12376](https://github.com/nocobase/nocobase/pull/12376))
+
+- **[权限控制]**
+  - 修复经典版和 V2 中系统功能权限分组勾选状态与子项实际授权不一致的问题。 ([#12387](https://github.com/nocobase/nocobase/pull/12387))
+
+  - 升级时清理已废弃移动客户端（`/mobile`）的历史角色权限配置，保留现有移动端权限。 ([#12349](https://github.com/nocobase/nocobase/pull/12349))
+
+  - 修复经典版角色权限表在插件停用或未勾选插件管理时全选状态错误的问题。修复切回角色继续编辑时，先前的操作可能覆盖最新系统权限设置的问题。 ([#12342](https://github.com/nocobase/nocobase/pull/12342))
+
+  - 修复角色关闭「允许配置插件」时升级，之后重新勾选「数据源」仍无法恢复访问的问题。 ([#12366](https://github.com/nocobase/nocobase/pull/12366))
+
+  - 修复角色中禁用引用模板管理后，仍可修改引用模板的问题。 ([#12356](https://github.com/nocobase/nocobase/pull/12356))
+
+  - 修复经典版和 V2 中逐项勾选或取消子项后，系统功能权限分组的勾选状态与子项不一致的问题。 ([#12377](https://github.com/nocobase/nocobase/pull/12377))
+
+  - 修复备份列表和设置无法独立授权的问题。禁用备份管理后，列表和设置均不可访问。 ([#12340](https://github.com/nocobase/nocobase/pull/12340))
+
+  - 修复全选或取消全选插件设置时连带修改安装、激活和禁用插件权限的问题。 ([#12371](https://github.com/nocobase/nocobase/pull/12371))
+
+  - 修复旧版移动端菜单不可用时，在经典版取消全选系统功能权限后，V2 移动端仍可能保留访问权限的问题。 ([#12353](https://github.com/nocobase/nocobase/pull/12353))
+
+  - 修复经典版和 V2 中数据源设置权限未正确生效的问题，包括重新开启「允许配置插件」后部分角色仍无法访问数据源设置的情况。 ([#12322](https://github.com/nocobase/nocobase/pull/12322))
+
+  - 经典版和 V2 统一使用一个「UI 模板」权限。升级时按原版本的主项设置保留管理权限，适用于所有模板类型，包括经典版引用模板和继承模板。 ([#12357](https://github.com/nocobase/nocobase/pull/12357))
+
+  - 修复修改一个布局的路由权限时影响其他布局授权的问题。 ([#12304](https://github.com/nocobase/nocobase/pull/12304))
+
+  - 修复迁移管理页签共用同一权限时，经典版显示重复授权开关的问题。 ([#12358](https://github.com/nocobase/nocobase/pull/12358))
+
+  - 修复在经典版和 V2 之间切换配置权限后，翻译测试工具设置页的显示与授权不一致的问题。 ([#12339](https://github.com/nocobase/nocobase/pull/12339))
+
+  - 修复经典版和 V2 路由管理权限不一致的问题。桌面端和移动端路由管理页签统一使用「路由」开关。 ([#12341](https://github.com/nocobase/nocobase/pull/12341))
+
+  - 修复 V2 授权表中「AI 员工」子项缺失的问题，统一经典版和 V2 的 AI 员工管理权限。 ([#12323](https://github.com/nocobase/nocobase/pull/12323))
+
+  - 经典版和 V2 统一显示一个「验证码」权限选项。升级时自动清理废弃的权限标识，已有验证器管理权限保持不变。 ([#12352](https://github.com/nocobase/nocobase/pull/12352))
+
+  - 修复关闭地图管理权限后仍显示设置入口的问题。 ([#12316](https://github.com/nocobase/nocobase/pull/12316))
+
+  - 修复经典版和 V2 的变量和密钥设置权限不一致问题。 ([#12321](https://github.com/nocobase/nocobase/pull/12321))
+
+  - 修复重新勾选 API 密钥后设置页仍被隐藏，以及旧权限记录影响批量取消授权的问题。 ([#12315](https://github.com/nocobase/nocobase/pull/12315))
+
+  - 修复禁用日志设置后仍可访问日志的问题。 ([#12320](https://github.com/nocobase/nocobase/pull/12320))
+
+  - 修复修改系统权限时可能覆盖同一角色其他配置的问题。 ([#12305](https://github.com/nocobase/nocobase/pull/12305))
+
+  - 修复禁用本地化管理权限后仍显示设置入口的问题。 ([#12318](https://github.com/nocobase/nocobase/pull/12318))
+
+  - 修复 V2 中取消子项权限后父级误显示为未勾选，导致点击父级可能重新授予已取消权限的问题。 ([#12333](https://github.com/nocobase/nocobase/pull/12333))
+
+  - 修复禁用存储管理权限后仍显示文件管理器入口的问题。 ([#12317](https://github.com/nocobase/nocobase/pull/12317))
+
+  - 修复公开表单列表与配置详情的权限显示不一致问题。 ([#12319](https://github.com/nocobase/nocobase/pull/12319))
+
+- **[AI 员工]**
+  - 移除已废弃的 AI 数据源设置，修复经典版和 V2 之间切换时角色权限勾选状态不一致的问题。 ([#12355](https://github.com/nocobase/nocobase/pull/12355))
+参考文档：[Built-in tables](https://github.com/nocobase/nocobase/blob/fix/acl-retire-ai-datasource-permission/docs/docs/cn/ops-management/migration-manager/built-in-tables.md)
+  - 修复在经典版或 V2 中取消 AI 设置权限后，用户仍可查看和修改 AI 设置的问题。 ([#12335](https://github.com/nocobase/nocobase/pull/12335))
+
+- **[区块：iframe]** Iframe 的 HTML 编辑器已隐藏「变量和密钥」分组，仍可插入记录字段等其他支持的变量。 ([#12282](https://github.com/nocobase/nocobase/pull/12282))
+
+- **[多空间]** 修复关闭角色的空间管理权限后，部分管理操作仍可使用的问题。
+
+- **[版本控制]** 版本列表和设置权限已分开。关闭版本控制后同时禁止列表和设置访问，顶栏仅加载快捷键。
+
+- **[迁移管理]** 迁移列表、规则和日志统一由迁移管理权限控制。
+
+## [v2.2.62](https://github.com/nocobase/nocobase/compare/v2.2.61...v2.2.62) - 2026-12-18
+
+### 🚀 优化
+
+- **[工作流]** 通过为 `executions(key, id)` 建立联合索引、将 `executions:list` 收窄为非 JSON 标量字段、去除画布执行历史多余的 `appends[]=workflow` 并跳过执行记录切换下拉框的 `COUNT` 查询，优化工作流执行历史的加载速度。 ([#12232](https://github.com/nocobase/nocobase/pull/12232))
+
+### 🐛 修复
+
+- **[client-v2]** 修复未开启全局界面配置时，审批表单的子表格弹窗中无法配置区块的问题。 ([#12233](https://github.com/nocobase/nocobase/pull/12233))
+
+- **[cache]** 修复 Redis 缓存创建过多连接，以及 Redis 断开缓存连接时可能导致应用崩溃的问题。 ([#12260](https://github.com/nocobase/nocobase/pull/12260))
+
+- **[自定义变量]** 仅在菜单和页面标签页的徽章编辑器中提供聚合变量的创建和选择入口。其他位置已保存的引用仍可正常使用。 ([#12174](https://github.com/nocobase/nocobase/pull/12174))
+
+- **[数据表: SQL]** SQL 表预览和保存时会检查更多受限关键字，字段名、文本和注释中包含这些关键字也会被拦截。 ([#12190](https://github.com/nocobase/nocobase/pull/12190))
+
+- **[部门]** 修复在部门管理中搜索并选中用户后，部门信息和成员数量显示异常的问题。 ([#12264](https://github.com/nocobase/nocobase/pull/12264))
+
+## [v2.2.61](https://github.com/nocobase/nocobase/compare/v2.2.60...v2.2.61) - 2026-12-17
+
+### 🐛 修复
+
+- **[client]** 更新了前端流引擎内置的 LiquidJS 模板引擎，修复依赖漏洞 CVE-2026-45618。 ([#12147](https://github.com/nocobase/nocobase/pull/12147))
+
+- **[client-v2]** V2 的链接按钮、事件流跳转、提交成功后跳转、Iframe 和自定义请求的 URL 不再提供加密环境变量选项。链接按钮、事件流跳转和 Iframe 的查询参数也遵循此规则。 ([#12182](https://github.com/nocobase/nocobase/pull/12182))
+
+- **[AI 员工]**
+  - 用户只能查看自己的 AI 会话详情以及分配给自己的工作流任务会话详情。 ([#12128](https://github.com/nocobase/nocobase/pull/12128))
+
+  - 更新了 AI 文档搜索引擎及其 XML 解析器，减小了 AI 插件的体积，并保持对 TypeScript 5.1 的兼容。 ([#12185](https://github.com/nocobase/nocobase/pull/12185))
+
+- **[文件管理器]**
+  - 腾讯云 COS 存储已升级至 SDK 3.0.0。使用自定义端点时，请配置存储桶专属域名并关闭路径式访问。 ([#12184](https://github.com/nocobase/nocobase/pull/12184))
+
+  - 更新了 S3 存储使用的 AWS SDK，确保流式分片上传正常完成并准确记录文件大小。 ([#12183](https://github.com/nocobase/nocobase/pull/12183))
+
+  - 修复部分扫描版 PDF 预览时文字和图像显示不全的问题。 ([#12133](https://github.com/nocobase/nocobase/pull/12133))
+
+- **[API 文档]** Swagger 文档列表和文档内容现在均受角色的「API 文档」功能权限控制。 ([#12171](https://github.com/nocobase/nocobase/pull/12171))
+参考文档：[API 文档](https://docs.nocobase.com/cn/integration/api-doc/)
+- **[文件存储：S3 (Pro)]**
+  - S3 Pro 存储配置支持选择访问密钥或自动获取 AWS 凭证（支持 IAM 角色）。
+
+  - 更新了 S3 Pro 使用的 AWS SDK，确保流式分片上传正常完成并准确记录文件大小。
+
+## [v2.2.60](https://github.com/nocobase/nocobase/compare/v2.2.59...v2.2.60) - 2026-12-15
+
+### 🚀 优化
+
+- **[工作流]** 桌面端和移动端打开「流程待办」时，如有「我的审批」菜单，默认进入其「待处理」列表，菜单顺序保持不变。 ([#12104](https://github.com/nocobase/nocobase/pull/12104))
+
+- **[数据源管理]** 配置角色的数据表操作权限时，可按数据表标识或名称搜索，并按权限策略筛选。 ([#12106](https://github.com/nocobase/nocobase/pull/12106))
+
+- **[工作流：自定义操作事件]** 新版界面支持为每个工作流的自定义操作事件单独配置允许触发的角色。 ([#12087](https://github.com/nocobase/nocobase/pull/12087))
+
+### 🐛 修复
+
+- **[client-v2]**
+  - 修复应用切换器尚未配置时，无界面配置权限的用户打开 V2 页面可能遇到 403 错误的问题。 ([#12113](https://github.com/nocobase/nocobase/pull/12113))
+
+  - 修复手动展开树表节点后，无法拖拽调整同级子行顺序的问题。 ([#12094](https://github.com/nocobase/nocobase/pull/12094))
+
+- **[AI 员工]** 修复通过 Anthropic 使用 Claude Opus 5.5 和 Sonnet 5.5 时，试飞或对话返回 HTTP 400 的问题。 ([#12108](https://github.com/nocobase/nocobase/pull/12108))
+
+- **[操作：自定义请求]** 自定义请求仅在通过相对路径调用当前应用的 API 时自动携带当前用户的会话令牌。使用绝对地址访问受保护的接口时，请显式配置认证信息。 ([#11997](https://github.com/nocobase/nocobase/pull/11997))
+
+- **[数据源管理]** v2 角色权限列表中过长的数据表名称和标识现在会自动换行。 ([#12112](https://github.com/nocobase/nocobase/pull/12112))
+
+- **[前端流引擎]** 修复无配置权限的用户发送自定义请求时可能丢失当前弹窗记录 ID 的问题。 ([#12109](https://github.com/nocobase/nocobase/pull/12109))
+
+## [v2.2.59](https://github.com/nocobase/nocobase/compare/v2.2.58...v2.2.59) - 2026-12-14
+
+### 🚀 优化
+
+- **[undefined]** 来自 fork 的 PR 上跳过客户端文档部署步骤，不再因缺少密钥而报失败 ([#10497](https://github.com/nocobase/nocobase/pull/10497))
+
+- **[client]** 客户端新增波斯语，客户端和多个插件新增欧洲葡萄牙语。繁体中文、韩语、日语和法语界面补充并改进了多处标签和提示。 ([#12062](https://github.com/nocobase/nocobase/pull/12062))
+参考文档：[Locale index](https://github.com/nocobase/nocobase/blob/374755fbe2f190cee41a0f5fc2bf47c28b7510f4/locales/README.md)
+- **[AI 员工]** 日语界面中的 AI 对话、工作流、表单和设置减少了英文回退，操作提示更清晰。 ([#12060](https://github.com/nocobase/nocobase/pull/12060))
+
+- **[AI: 知识库]**
+  - 知识库设置补充了日语说明，多空间的日语提示明确移除成员只影响当前空间。
+
+  - 商业插件的设置和提示信息新增欧洲葡萄牙语翻译，并补充了韩语界面译文。
+
+- **[工作流：Webhook 触发器]** 工作流 Webhook新增欧洲葡萄牙语翻译。
+
+- **[工作流：子流程]** 子流程新增欧洲葡萄牙语翻译。
+
+- **[迁移管理]**
+  - 迁移管理新增欧洲葡萄牙语翻译，并补充了韩语界面译文。
+
+  - 日语界面补充了迁移环境检查、备份警告和缺失插件提示。
+
+- **[模板打印]** 模板打印新增欧洲葡萄牙语翻译，并补充了韩语界面译文。
+
+- **[文件存储：S3 (Pro)]** S3 存储设置新增欧洲葡萄牙语翻译，并补充了韩语界面译文。
+
+- **[认证：OIDC]** OIDC 登录新增欧洲葡萄牙语翻译，并补充了韩语界面译文。
+
+- **[历史记录]**
+  - 记录历史设置和分行显示的快照同步警告新增日语翻译。
+
+  - 记录历史新增欧洲葡萄牙语翻译。
+
+- **[工作流：审批]**
+  - 审批表单、任务卡片和界面迁移提示补充了日语说明。
+
+  - 工作流审批新增欧洲葡萄牙语翻译，并补充了韩语界面译文。
+
+- **[数据源：外部 Oracle]** Oracle 数据源新增欧洲葡萄牙语翻译。
+
+- **[审计日志]** 审计日志新增欧洲葡萄牙语翻译。
+
+- **[邮件管理]**
+  - 邮件管理新增欧洲葡萄牙语翻译，并补充了韩语界面译文。
+
+  - 优化了日语界面的发件地址、别名可用状态和邮件同步进度提示。
+
+- **[应用监管器]** 多应用管理、数据库选项和登录设置补充了日语提示。
+
+- **[认证：OAuth2]** OAuth2 登录、登出和重定向设置新增日语标签和说明。
+
+- **[企业微信]** 企业微信登录新增欧洲葡萄牙语翻译，并补充了韩语界面译文。
+
+- **[钉钉]**
+  - 钉钉登录设置和通知卡片选项增加了日语标签和说明。
+
+  - 钉钉登录新增欧洲葡萄牙语翻译。
+
+- **[认证：LDAP]** LDAP 登录新增欧洲葡萄牙语翻译，并补充了韩语界面译文。
+
+- **[飞书 / Lark]** 飞书和 Lark 的登录、回调设置和消息选项新增日语翻译。
+
+### 🐛 修复
+
+- **[client]** 修正 iframe 支付权限提示，明确浏览器在策略禁止当前文档使用 Payment Request API 时抛出 SecurityError。 ([#12065](https://github.com/nocobase/nocobase/pull/12065))
+
+- **[acl]**
+  - 修复创建权限中取消勾选全部可填写字段后仍能写入字段值的问题，同时修复「全部权限」下的字段合并结果。 ([#12041](https://github.com/nocobase/nocobase/pull/12041))
+参考文档：[角色并集](https://docs.nocobase.com/cn/users-permissions/acl/union)
+  - 修复角色在一张表继承全局权限、在另一张表配置独立权限时，切换到「全部权限」后部分操作消失的问题。 ([#12005](https://github.com/nocobase/nocobase/pull/12005))
+参考文档：[角色并集](https://docs.nocobase.com/cn/users-permissions/acl/union)
+- **[区块：评论]** 韩语界面中的 Actions 标签统一显示为「작업」，包括 AI 设置中的操作列。 ([#12064](https://github.com/nocobase/nocobase/pull/12064))
+
+- **[数据源：主数据库]** 修复查看和编辑继承表记录时可以选择无关数据表的问题。目标表可以不传，传入时必须是有效表名，空值或相互冲突的表名会被拒绝。 ([#12044](https://github.com/nocobase/nocobase/pull/12044))
+
+- **[数据源管理]** 数据源列表中的主数据源默认名称现已按当前语言显示。 ([#12003](https://github.com/nocobase/nocobase/pull/12003))
+
+- **[文件管理器]** 修复阿里云 OSS 存储空间要求 V4 签名时，文件上传和签名下载失败的问题。 ([#12040](https://github.com/nocobase/nocobase/pull/12040))
+参考文档：[OSS V4 签名升级指引](https://help.aliyun.com/zh/oss/developer-reference/guidelines-for-upgrading-v1-signatures-to-v4-signatures/)
+- **[UI 模板]** 修复区块模板和弹窗模板列表只能查看第一页的问题。 ([#12000](https://github.com/nocobase/nocobase/pull/12000))
+
+- **[用户]** 修复记录的创建人和最后修改人可能显示错误的问题，并保留自动化工作流中指定的用户。 ([#11978](https://github.com/nocobase/nocobase/pull/11978))
+
+- **[Office 文件预览]** 在 V2 附件预览中，可以点击「新窗口打开」查看当前 Office 文档。 ([#12001](https://github.com/nocobase/nocobase/pull/12001))
+
+- **[数据表字段：加密]** 修复更新记录时，加密字段的值未变化仍触发监听该字段的工作流的问题。
+
+- **[已废弃，不要使用！]** 多应用和版本控制的韩语界面现将 Actions 显示为「작업」。
+
+- **[工作流：审批]**
+  - 优化了发起人名单较大时删除审批工作流的性能。
+
+  - 修复保存审批节点时转签和加签的人员范围被清空的问题。
+
+- **[邮件管理]** 邮件管理的韩语界面现将 Actions 显示为「작업」。
+
+## [v2.2.58](https://github.com/nocobase/nocobase/compare/v2.2.57...v2.2.58) - 2026-12-10
+
+### 🎉 新特性
+
+- **[client-v2]** 移动端页面支持添加「设置」区块，用户可以在页面内切换可用角色和注销登录。 ([#11952](https://github.com/nocobase/nocobase/pull/11952))
+参考文档：[移动端布局](https://docs.nocobase.com/cn/interface-builder/ui-layout/mobile)
+### 🚀 优化
+
+- **[数据表：连接外部数据（FDW）（已弃用）]** 数据表插件「连接外部数据（FDW）」已弃用，仅在已启用该插件的应用中显示。 ([#11974](https://github.com/nocobase/nocobase/pull/11974))
+参考文档：[连接外部数据（FDW）](https://docs-cn.nocobase.com/handbook/collection-fdw)
+### 🐛 修复
+
+- **[工作流]** 新版移动端底部导航支持添加流程待办，显示待处理数量，并可分别查看待处理和已完成的审批。 ([#11927](https://github.com/nocobase/nocobase/pull/11927))
+
+- **[数据表: SQL]** 修复修改数据表配置或同步字段时可能意外更改已保存 SQL 语句的问题。 ([#11976](https://github.com/nocobase/nocobase/pull/11976))
+
+- **[前端流引擎]** 修复关系字段下拉选择将已加载的记录保存到页面配置中的问题 ([#11923](https://github.com/nocobase/nocobase/pull/11923))
+
+- **[AI 员工]** 修复启用 AI 插件时，在 PostgreSQL 上覆盖还原 MCP 客户端失败的问题。 ([#11928](https://github.com/nocobase/nocobase/pull/11928))
+
+- **[工作流：审批]** 审批详情可按移动预览框的实际宽度展示，处理状态和审批进度均可完整查看。
+
+## [v2.2.56](https://github.com/nocobase/nocobase/compare/v2.2.55...v2.2.56) - 2026-12-06
+
+### 🚀 优化
+
+- **[操作：导入记录]** Excel 导入表头校验失败时，会提示模板表头行号、缺少的列名，并提示重新下载 Excel 模板文件。 ([#11851](https://github.com/nocobase/nocobase/pull/11851))
+
+- **[操作：导入记录 Pro]** Pro 同步和后台导入 Excel 时，表头校验失败会提示模板表头行号、缺少的列名，并提示重新下载 Excel 模板文件。
+
+### 🐛 修复
+
+- **[client]**
+  - 修复单行和多行文本包含双花括号时，只读字段显示内容与编辑表单不一致的问题。 ([#11794](https://github.com/nocobase/nocobase/pull/11794))
+
+  - 补全认证页面、弹窗子表格、导入和数据库错误提示以及部分插件设置的简体中文翻译。 ([#11920](https://github.com/nocobase/nocobase/pull/11920))
+
+  - 修复菜单联动规则隐藏菜单项后，业务页面可能遮挡设置页面的问题。 ([#11878](https://github.com/nocobase/nocobase/pull/11878))
+
+- **[权限控制]** 从角色中移除用户后，其角色列表和默认角色现在会立即刷新。 ([#11921](https://github.com/nocobase/nocobase/pull/11921))
+
+- **[工作流：JavaScript 节点]** 多个工作流脚本参数引用同一循环对象的嵌套字段时，各参数的标签现在都能显示完整字段路径。 ([#11850](https://github.com/nocobase/nocobase/pull/11850))
+
+## [v2.2.55](https://github.com/nocobase/nocobase/compare/v2.2.54...v2.2.55) - 2026-12-04
+
+### 🎉 新特性
+
+- **[通知：站内信]** 移动端布局现可添加“消息”标签，查看未读数、按已读状态筛选频道，并打开消息详情。 ([#11838](https://github.com/nocobase/nocobase/pull/11838))
+
+- **[认证：OIDC]** 管理员可以为单个 OIDC 认证器启用「登录时选择账号」。
+
+### 🚀 优化
+
+- **[前端流引擎]** 优化界面模型树的复制性能，加快复制包含表单和详情页的审批流程版本。 ([#11841](https://github.com/nocobase/nocobase/pull/11841))
+
+### 🐛 修复
+
+- **[client-v2]** 关闭界面编辑器后，详情区块中可见操作按钮与字段之间的间距现在与编辑时一致。 ([#11846](https://github.com/nocobase/nocobase/pull/11846))
+
+- **[工作流]** 复制工作流或复制到新版本超过 1 秒时，会显示加载弹窗，并用全屏遮罩阻止其他操作。 ([#11840](https://github.com/nocobase/nocobase/pull/11840))
+
+- **[工作流：审批]** 修复审批转签、加签使用「查询用户」限定人员范围时，无法选择符合条件的用户的问题。
+
+## [v2.2.54](https://github.com/nocobase/nocobase/compare/v2.2.53...v2.2.54) - 2026-12-02
+
+### 🚀 优化
+
+- **[undefined]** Not applicable. ([#10611](https://github.com/nocobase/nocobase/pull/10611))
+
+### 🐛 修复
+
+- **[undefined]** 日语界面中的标签现显示为「タグ」。 ([#11790](https://github.com/nocobase/nocobase/pull/11790))
+
+- **[client-v2]**
+  - 表格的 JS 字段菜单现在与普通字段菜单一致，隐藏树形数据表的内置子记录关联字段。 ([#11730](https://github.com/nocobase/nocobase/pull/11730))
+
+  - 后台首页和嵌套菜单分组会打开第一个可见页面。联动规则隐藏子页面后，侧栏仍可展开父分组。 ([#11746](https://github.com/nocobase/nocobase/pull/11746))
+
+- **[client]**
+  - 旧版插件管理器现已隐藏工具栏的“添加和更新”按钮和插件卡片上的“更新”入口。 ([#11789](https://github.com/nocobase/nocobase/pull/11789))
+
+  - 客户端的 25 条界面文案现已显示为土耳其语，日语界面中的“Tag”已更正为“タグ”。 ([#11800](https://github.com/nocobase/nocobase/pull/11800))
+
+  - 经典页面的数据选择器中，树表关联列在配置后和重新打开时均显示当前节点的标题。 ([#11703](https://github.com/nocobase/nocobase/pull/11703))
+
+- **[server]** WebSocket 连接丢弃无效消息后，仍可继续接收后续的有效消息。 ([#11714](https://github.com/nocobase/nocobase/pull/11714))
+
+- **[数据源：主数据库]** 创建关系时自动新增的 UUID 外键，在未填写可选关联时会保留为空。 ([#11796](https://github.com/nocobase/nocobase/pull/11796))
+
+- **[操作：导入记录]** Excel 导入按允许的表格列和数据表默认值写入记录，已移除导入器的 `rowDefaultValues` 参数。 ([#11731](https://github.com/nocobase/nocobase/pull/11731))
+
+- **[用户认证]** 修复企业微信登录成功后偶尔提示“未认证”并返回登录页的问题。 ([#11617](https://github.com/nocobase/nocobase/pull/11617))
+
+- **[数据表：树]** 修复移动菜单或其他树节点后，树中其他条目可能消失的问题。 ([#11732](https://github.com/nocobase/nocobase/pull/11732))
+
+- **[数据可视化]** 图表按纯日期筛选时返回所选日期的数据。 ([#11430](https://github.com/nocobase/nocobase/pull/11430))
+
+- **[AI 员工]** 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。 ([#11797](https://github.com/nocobase/nocobase/pull/11797))
+
+- **[备份管理器]** 通过备份管理恢复 PostgreSQL 时，如果应用环境的 pg_dump 版本不兼容，系统会在解压备份文件和修改数据前提示并退出。 ([#11727](https://github.com/nocobase/nocobase/pull/11727))
+
+- **[AI: 知识库]** 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。
+
+- **[操作：导入记录 Pro]** 专业版 Excel 同步导入已移除 `rowDefaultValues` 参数，涵盖自动模式下的小文件导入。
+
+- **[工作流：子流程]** 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。
+
+- **[迁移管理]** 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。
+
+- **[文件存储：S3 (Pro)]** 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。
+
+- **[模板打印]**
+  - 在 V2 表格中打印选中记录或筛选范围内的全部记录时，输出顺序与表格当前排序一致。
+
+  - 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。
+
+- **[认证：OIDC]** 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。
+
+- **[历史记录]** 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。
+
+- **[数据源：外部 Oracle]** 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。
+
+- **[工作流：审批]**
+  - 从「相关审批」办理任务时，关系字段的快速创建弹窗会显示在审批处理表单上方。
+
+  - 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。
+
+  - 修复在新版界面打开审批表单时，已有附件可能无法显示的问题。
+
+- **[审计日志]** 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。
+
+- **[邮件管理]** 插件译文与集中语言文件对齐，保留更新后的措辞和界面仍在使用的标签。
+
+## [v2.2.53](https://github.com/nocobase/nocobase/compare/v2.2.52...v2.2.53) - 2026-11-25
+
+### 🐛 修复
+
+- **[server]** 修复子应用迁移期间其他副本回发停止通知、导致迁移数据库连接关闭的问题。 ([#11699](https://github.com/nocobase/nocobase/pull/11699))
+
+- **[用户认证]** 登录审计记录现在会省略会话 token，并保留用户信息。 ([#11705](https://github.com/nocobase/nocobase/pull/11705))
+
+- **[变量和密钥]** 创建或更新变量和密钥时，审计日志会省略变量值，批量写入同样适用。 ([#11708](https://github.com/nocobase/nocobase/pull/11708))
+
+- **[UI 布局]** 修复移动端页面开启 UI 配置后区块不显示的问题。 ([#11709](https://github.com/nocobase/nocobase/pull/11709))
+
+## [v2.2.52](https://github.com/nocobase/nocobase/compare/v2.2.51...v2.2.52) - 2026-11-24
+
+### 🐛 修复
+
+- **[client-v2]**
+  - 缩小了手机窄屏下详情区块和网格卡片中横向只读字段的间距，多行文本也更紧凑。 ([#11673](https://github.com/nocobase/nocobase/pull/11673))
+
+  - 修复现代页面先以浏览模式打开，再开启 UI Editor 添加区块后，刷新时区块消失的问题。 ([#11672](https://github.com/nocobase/nocobase/pull/11672))
+
+- **[自定义变量]** 修复配置徽章聚合变量时，多行文本筛选条件无法输入内容的问题。 ([#11688](https://github.com/nocobase/nocobase/pull/11688))
+
+- **[文件管理器]** 修复刷新外部数据源或读取带有其他关联的记录时可能报错的问题。 ([#11698](https://github.com/nocobase/nocobase/pull/11698))
+
+- **[表单草稿]** 浏览器读取或保存本地草稿失败时，仍可正常打开、填写和提交表单。 ([#11671](https://github.com/nocobase/nocobase/pull/11671))
+
+- **[AI 员工]** 修复登录页和双因素验证页提前请求 AI 员工列表及未读数的问题。 ([#11691](https://github.com/nocobase/nocobase/pull/11691))
+
+- **[通知管理]** 工作流提供无效的用户接收人配置时，通知会停止发送，并在发送日志中提示如何更正。 ([#11680](https://github.com/nocobase/nocobase/pull/11680))
+
+## [v2.2.51](https://github.com/nocobase/nocobase/compare/v2.2.50...v2.2.51) - 2026-11-22
+
+### 🚀 优化
+
+- **[client-v2]** 缩小了移动端横向详情区块的字段间距。 ([#11644](https://github.com/nocobase/nocobase/pull/11644))
+
+### 🐛 修复
+
+- **[错误处理器]** 保存记录或关联数据时，重复值和非空字段提示会在原文前显示所属数据表的标题。 ([#11638](https://github.com/nocobase/nocobase/pull/11638))
+
+- **[通知：站内信]** 修复在移动端收件箱打开渠道时可能显示其他渠道消息的问题。 ([#11662](https://github.com/nocobase/nocobase/pull/11662))
+
+- **[迁移管理]** PostgreSQL 迁移包现在会排除无关序列，目标库缺少其他表使用的 schema 时也能还原所选表。
+
+## [v2.2.50](https://github.com/nocobase/nocobase/compare/v2.2.49...v2.2.50) - 2026-11-21
+
+### 🚀 优化
+
+- **[AI 员工]** AI 员工对话遇到多层包装的 RangeError 时，服务端日志可显示底层调用栈，方便定位问题。 ([#11640](https://github.com/nocobase/nocobase/pull/11640))
+
+### 🐛 修复
+
+- **[数据源：REST API]**
+  - 修复 REST API 数据源插件生成 TypeScript 声明文件时导致发布构建失败的问题。
+
+  - 修复 REST API 数据表字段清空后重新提取可能无法保存、已有字段的显示名称修改可能丢失的问题。
+
+- **[数据源：外部 SQL Server]** SQL Server 外部数据源现在只列出 dbo 架构下的表和视图。
+
+## [v2.2.49](https://github.com/nocobase/nocobase/compare/v2.2.48...v2.2.49) - 2026-11-19
+
+### 🚀 优化
+
+- **[undefined]** NocoBase Docker 镜像中的内置 Nginx 已升级至 1.30.7。 ([#11620](https://github.com/nocobase/nocobase/pull/11620))
+
+- **[AI 员工]** 隐藏 AI 员工配置页的「数据源」标签和对话框上下文菜单中的「数据源」选项。 ([#11621](https://github.com/nocobase/nocobase/pull/11621))
+
+### 🐛 修复
+
+- **[cli]** `nb api resource list` 现支持通过 `--space <名称>` 查询指定空间的记录。 ([#11599](https://github.com/nocobase/nocobase/pull/11599))
+参考文档：[资源列表](https://github.com/nocobase/nocobase/pull/11615)
+- **[client]** 在旧版 iframe 的 HTML 编辑框中新建聚合变量后，可以直接在当前弹窗内选择并插入。 ([#11607](https://github.com/nocobase/nocobase/pull/11607))
+
+- **[文件管理器]** 展开文件的存储器关联时，保留文件规则、访问地址等普通字段，隐藏存储引擎选项和服务端请求设置。 ([#11611](https://github.com/nocobase/nocobase/pull/11611))
+
+- **[公开表单]** 公开表单现在只接受提交到其配置的数据源和数据表的数据。 ([#11536](https://github.com/nocobase/nocobase/pull/11536))
+
+- **[UI 模板]** 创建、编辑、删除界面模板及访问模板引用记录需要模板管理权限。登录用户仍可读取模板。 ([#11537](https://github.com/nocobase/nocobase/pull/11537))
+
+- **[表单草稿]** 浏览器无法打开草稿库时，表单会提示本次无法保存草稿，用户仍可正常填写并提交。 ([#11625](https://github.com/nocobase/nocobase/pull/11625))
+
+## [v2.2.48](https://github.com/nocobase/nocobase/compare/v2.2.47...v2.2.48) - 2026-11-18
+
+### 🐛 修复
+
+- **[client-v2]** 修复侧边栏折叠按钮遮挡导航面板链接的问题。 ([#11546](https://github.com/nocobase/nocobase/pull/11546))
+
+- **[工作流：循环节点]** 修复配置顶层循环的循环条件时无法选择局部变量的问题。 ([#11583](https://github.com/nocobase/nocobase/pull/11583))
+
+- **[区块：模板（已废弃）]** 保存旧版区块模板布局现在需要「允许配置界面」权限。 ([#11538](https://github.com/nocobase/nocobase/pull/11538))
+
+- **[备份管理器]** PostgreSQL 备份由更高主版本的 pg_dump 创建时，使用低版本 pg_restore 还原会在修改数据库前被拒绝。 ([#11585](https://github.com/nocobase/nocobase/pull/11585))
+
+- **[工作流]** 修复 V1 工作流编辑器中配置循环内的 Webhook 响应等节点时报错的问题。 ([#11581](https://github.com/nocobase/nocobase/pull/11581))
+
+- **[多空间]** 修复从当前空间的记录打开图片或文件预览时出现 404 的问题。
+
+## [v2.2.47](https://github.com/nocobase/nocobase/compare/v2.2.46...v2.2.47) - 2026-11-17
+
+### 🐛 修复
+
+- **[client-v2]** 修复一对多区块中，目标表配置多个记录唯一标识字段时删除记录失败的问题，包含 v1 和 v2 批量删除。 ([#11423](https://github.com/nocobase/nocobase/pull/11423))
+
+- **[数据源：主数据库]** 修复从主数据库加载的表无法同步字段的问题，并保留物理表名带配置前缀时已有字段的元数据 ([#11327](https://github.com/nocobase/nocobase/pull/11327))
+
+- **[迁移管理]** 修复 PostgreSQL 迁移时多行字段中以 `--` 开头的行丢失、换行符改变或导出的数据无法恢复的问题。
+
+- **[数据源：外部 Oracle]** Oracle Thin 现在按配置的 Schema 列出数据表，标记已选但不可用的历史表，并在新提交的表不可用时提示错误。
+
+## [v2.2.46](https://github.com/nocobase/nocobase/compare/v2.2.45...v2.2.46) - 2026-11-12
+
+### 🐛 修复
+
+- **[工作流：抄送]** 将工作流抄送任务标记为已读或未读时，只更新阅读状态和时间，保留原收件人和关联的流程记录。 ([#11516](https://github.com/nocobase/nocobase/pull/11516))
+
+- **[自定义变量]** 创建、编辑和删除自定义变量现在需要“允许配置界面”权限。 ([#11528](https://github.com/nocobase/nocobase/pull/11528))
+
+- **[用户认证]**
+  - 找回密码邮件优先打开子应用绑定的独立域名。已启用邮件找回的主应用和未绑定域名的子应用，请在升级前设置 `APP_PUBLIC_ORIGIN`。 ([#11496](https://github.com/nocobase/nocobase/pull/11496))
+参考文档：[邮件找回域名及升级说明](https://github.com/nocobase/nocobase/blob/f26e6b7705/docs/docs/cn/get-started/installation/env.md#app_public_origin)
+  - 找回密码时，已注册和未注册邮箱都会看到相同提示，系统仅向已注册邮箱发送邮件。 ([#11501](https://github.com/nocobase/nocobase/pull/11501))
+
+- **[移动端（已废弃）]** v1 移动端表单提交 UnixTimestamp 字段时，时间格式与 PC 端一致。 ([#11427](https://github.com/nocobase/nocobase/pull/11427))
+
+- **[认证：API 密钥]** 删除 API 密钥时，只有当前用户有权删除的密钥才会失效。 ([#11513](https://github.com/nocobase/nocobase/pull/11513))
+
+## [v2.2.45](https://github.com/nocobase/nocobase/compare/v2.2.44...v2.2.45) - 2026-11-11
+
+### 🚀 优化
+
+- **[应用监管器]** 应用监管器的“环境”和“代理环境”下拉选项现按名称升序排列，名称中的数字按数值排序，例如 cluster-2 排在 cluster-10 前。 by @hongboji
+
+### 🐛 修复
+
+- **[ai]** 修复 MCP 工具全局权限配置在应用重启后丢失，以及不同应用实例间配置不一致的问题。 ([#11476](https://github.com/nocobase/nocobase/pull/11476)) by @cgyrock
+
+- **[UI 模板]** 修复从打开其他弹窗的操作保存模板后，将模板引用转为复制仍会同步原弹窗修改的问题。 ([#11491](https://github.com/nocobase/nocobase/pull/11491)) by @hongboji
+
+- **[AI 员工]** 禁止通过网页或 API 创建 stdio MCP 服务及修改、删除部署管理的连接，同时保留启停与连接测试。MCP 部署配置改为从 `storage/ai/mcp/servers.json` 加载，不再自动导入 TS/JS 文件。 ([#11461](https://github.com/nocobase/nocobase/pull/11461)) by @cgyrock
+
+- **[模板打印]** 修复升级后模板打印插件因缺少依赖而加载失败的问题。 by @hongboji
+
+## [v2.2.44](https://github.com/nocobase/nocobase/compare/v2.2.43...v2.2.44) - 2026-11-10
+
+### 🚀 优化
+
+- **[权限控制]** 明确角色检查接口对保留角色值的回退规则及 API 密钥的角色优先级。 ([#11452](https://github.com/nocobase/nocobase/pull/11452)) by @hongboji
+参考文档：[OpenAPI: roles:check](https://github.com/nocobase/nocobase/blob/fix/main-issue-10399/packages/plugins/@nocobase/plugin-acl/src/swagger/index.ts)
+### 🐛 修复
+
+- **[resourcer]** 资源 API 的 filter 查询参数包含无效 JSON 时，现在会返回 HTTP 400，而不再返回空的成功响应。 ([#11465](https://github.com/nocobase/nocobase/pull/11465)) by @hongboji
+
+- **[client]** 关联标签支持设置弹窗方式与大小，并打开点击的记录。 ([#11449](https://github.com/nocobase/nocobase/pull/11449)) by @hongboji
+
+- **[client-v2]** 清除手动列排序后恢复表格原配置的顺序。 ([#11443](https://github.com/nocobase/nocobase/pull/11443)) by @hongboji
+
+- **[AI 员工]** 修复 JavaScript 编辑器已返回区块内容后，Nathan 仍提示工具调用中断的问题。 ([#11454](https://github.com/nocobase/nocobase/pull/11454)) by @hongboji
+
+- **[日历]** v1 和 v2 日历按所选西班牙语区域显示星期表头。 ([#11446](https://github.com/nocobase/nocobase/pull/11446)) by @hongboji
+
+## [v2.2.41](https://github.com/nocobase/nocobase/compare/v2.2.40...v2.2.41) - 2026-11-08
+
+### 🚀 优化
+
+- **[部门]** 部门和部门角色关联表新增仅结构迁移选项，可保留目标环境已有记录。 ([#11343](https://github.com/nocobase/nocobase/pull/11343)) by @zhouyanliang
+
+### 🐛 修复
+
+- **[client-v2]** 修复 v2 关联下拉选择和级联选择使用字符串结果的公式字段作为标签时，部分文本搜索失效的问题。 ([#11370](https://github.com/nocobase/nocobase/pull/11370)) by @hongboji
+
+- **[文件管理器]** 修复 v2 文件管理器因缺少 JPEG2000 图片解码资源导致 PDF 预览空白的问题。 ([#11308](https://github.com/nocobase/nocobase/pull/11308)) by @mytharcher
+
+## [v2.2.40](https://github.com/nocobase/nocobase/compare/v2.2.39...v2.2.40) - 2026-11-04
+
+### 🐛 修复
+
+- **[文件管理器]** 修复切换附件或关闭预览后打开另一文件时，音频预览仍播放之前文件的问题 ([#11328](https://github.com/nocobase/nocobase/pull/11328)) by @zhouyanliang
+
+- **[备份管理器]** 修复大文件备份下载缺少反馈的问题，使用短期凭证通过浏览器直接下载。 ([#11324](https://github.com/nocobase/nocobase/pull/11324)) by @gchust
+
+## [v2.2.39](https://github.com/nocobase/nocobase/compare/v2.2.38...v2.2.39) - 2026-11-04
+
+### 🐛 修复
+
+- **[数据源管理]** 修复外部数据源数据表列表在同一字段设置多个筛选条件时查不出数据的问题。 ([#11306](https://github.com/nocobase/nocobase/pull/11306)) by @zhouyanliang
+
+- **[认证：API 密钥]** 修复系统使用「仅角色并集」时 API 密钥获得创建者其他角色权限的问题，API 密钥现在始终遵循绑定角色的权限和数据范围。 ([#11316](https://github.com/nocobase/nocobase/pull/11316)) by @zhouyanliang
+
+- **[工作流]** 修复工作流 v2 新增数据和更新数据节点无法配置密码字段赋值的问题。 ([#11318](https://github.com/nocobase/nocobase/pull/11318)) by @zhouyanliang
+
+- **[通知管理]** 修复工作流通知节点无法搜索或选择第一页之后的通知渠道的问题。 ([#11317](https://github.com/nocobase/nocobase/pull/11317)) by @zhouyanliang
+
+- **[AI 员工]** 修复 AI 员工读取 JavaScript 区块内容时提示工具执行被中断的问题 ([#11305](https://github.com/nocobase/nocobase/pull/11305)) by @zhouyanliang
+
+## [v2.2.37](https://github.com/nocobase/nocobase/compare/v2.2.36...v2.2.37) - 2026-10-31
+
+### 🐛 修复
+
+- **[数据表: SQL]** 修复 SQL 表预览在查询结果包含 JSON/JSONB 对象或数组时渲染崩溃的问题 ([#11265](https://github.com/nocobase/nocobase/pull/11265)) by @hongboji
+
+- **[历史记录]** 修复历史记录区块在隐藏或当前角色无查看权限时，表单提交后仍会请求历史数据的问题 by @hongboji
+
+- **[数据源：外部 Oracle]** 修复外部 Oracle 数据源的表主键为 IDENTITY 列时，表同步未识别主键与自增属性、导致新增记录提示主键不能为空的问题 by @hongboji
+
+- **[飞书 / Lark]** 修复飞书消息模板保存不生效：消息字段绑定在模板列之外，保存时被静默丢弃 by @chenzhizdt
+
+## [v2.2.36](https://github.com/nocobase/nocobase/compare/v2.2.35...v2.2.36) - 2026-10-29
+
+### 🚀 优化
+
+- **[AI 员工]** 优化 AI 员工聊天在移动端和窄区块中的使用体验，提供紧凑操作栏、底部选项面板及便于触控的选择器，并在选择页面区块时自动收起选项面板。 ([#11230](https://github.com/nocobase/nocobase/pull/11230)) by @cgyrock
+
+### 🐛 修复
+
+- **[飞书 / Lark]** 修复旧版地址(无 `/v` 前缀)下工作流通知节点选择飞书渠道后消息表单不显示；修复新版地址下保存节点时接收人与消息内容丢失 by @chenzhizdt
+
+## [v2.2.35](https://github.com/nocobase/nocobase/compare/v2.2.34...v2.2.35) - 2026-10-28
+
+### 🐛 修复
+
+- **[用户认证]** 修复认证器选项在认证类型插件加载完成前被渲染，导致应用重载后 LDAP 登录报 "must either provide a buffer via raw or some value" 的问题 ([#11182](https://github.com/nocobase/nocobase/pull/11182)) by @hongboji
+
+## [v2.2.34](https://github.com/nocobase/nocobase/compare/v2.2.33...v2.2.34) - 2026-10-27
+
+### 🚀 优化
+
+- **[钉钉]** 修复文件式安装插件后钉钉 Stream 模式启动失败；全量同步接口调用量降低约 90%；同步撞钉钉调用总量配额时在失败消息中显示配额重置时间 by @chenzhizdt
+
+### 🐛 修复
+
+- **[AI 员工]** 为 OpenAI Responses 服务增加可选的“无状态请求”模式，用于规避网关跨 Azure OpenAI 资源路由时的响应条目错误。 ([#11183](https://github.com/nocobase/nocobase/pull/11183)) by @cgyrock
+
+- **[飞书 / Lark]** 修复配置 `APP_PUBLIC_PATH` 后飞书 OAuth 回调地址缺少前缀导致授权失败；修复 v2 客户端自动登录不触发及回跳 404 by @chenzhizdt
+
+## [v2.2.33](https://github.com/nocobase/nocobase/compare/v2.2.32...v2.2.33) - 2026-10-25
+
+### 🐛 修复
+
+- **[工作流：抄送]** 限制工作流任务读取范围，仅允许读取本人任务及支持的关联数据。 ([#11097](https://github.com/nocobase/nocobase/pull/11097)) by @mytharcher
+
+## [v2.2.32](https://github.com/nocobase/nocobase/compare/v2.2.31...v2.2.32) - 2026-10-25
+
+### 🚀 优化
+
+- **[钉钉]** 新增钉钉接口调用 QPS 上限配置（默认 20），并对流控错误自动退避重试 by @chenzhizdt
+
+### 🐛 修复
+
+- **[client-v2]** 修复 V2 字段赋值中多选字段未启用多选、以标量值提交的问题，覆盖提交、更新记录与批量更新操作 ([#11112](https://github.com/nocobase/nocobase/pull/11112)) by @hongboji
+
+## [v2.2.31](https://github.com/nocobase/nocobase/compare/v2.2.30...v2.2.31) - 2026-10-23
+
+### 🚀 优化
+
+- **[server]** 支持应用运行期间重新绑定雪花 workerId。 ([#11076](https://github.com/nocobase/nocobase/pull/11076)) by @2013xile
+
+- **[工作流]** 优化工作流执行详情性能：首屏仅加载各节点最新 Job，节点执行记录按需游标分页加载，并精简列表字段。 ([#11094](https://github.com/nocobase/nocobase/pull/11094)) by @mytharcher
+
+### 🐛 修复
+
+- **[AI 员工]**
+  - 修复 Qwen/DashScope Endpoint 的向量响应编码兼容问题，避免文档与查询向量维度不一致。此前受影响的知识库需重新向量化。 ([#11074](https://github.com/nocobase/nocobase/pull/11074)) by @cgyrock
+
+  - 修复了 AI 员工按钮被联动规则隐藏后，开启页面配置时页面卡死的问题 ([#11100](https://github.com/nocobase/nocobase/pull/11100)) by @hongboji
+参考文档：[flow-model.md](https://github.com/nocobase/nocobase/blob/fix/plugin-ai-hidden-ai-employee-freeze/packages/core/client/docs/zh-CN/api/flow-engine/flow-model.md#L176-L181)
+## [v2.2.30](https://github.com/nocobase/nocobase/compare/v2.2.29...v2.2.30) - 2026-10-22
+
+### 🐛 修复
+
+- **[cli-v1]** 修复全新生产环境安装时，NocoBase CLI 因缺少 chokidar 模块而初始化失败的问题。 ([#11083](https://github.com/nocobase/nocobase/pull/11083)) by @cgyrock
+
+## [v2.2.29](https://github.com/nocobase/nocobase/compare/v2.2.28...v2.2.29) - 2026-10-21
+
+### 🐛 修复
+
+- **[client-v2]**
+  - 修复 v2 筛选表单中编码字段与其他字段垂直对齐不一致的问题。 ([#11044](https://github.com/nocobase/nocobase/pull/11044)) by @katherinehhh
+
+  - 修复 v2 移动端表单联动规则禁用关联字段时样式不正确的问题。 ([#11036](https://github.com/nocobase/nocobase/pull/11036)) by @katherinehhh
+
+- **[UI 布局]** 修复移动端从菜单隐藏的页面无法通过链接打开的问题 ([#10641](https://github.com/nocobase/nocobase/pull/10641)) by @zhangzhonghe
+
+- **[区块：树]** 修复 v2 树区块操作按钮在浏览器刷新后消失的问题。 ([#11038](https://github.com/nocobase/nocobase/pull/11038)) by @katherinehhh
+
+## [v2.2.28](https://github.com/nocobase/nocobase/compare/v2.2.27...v2.2.28) - 2026-10-19
+
+### 🐛 修复
+
+- **[app]** 修复开发模式下 `APP_PUBLIC_PATH` 不为 `/` 时 `APP_CLIENT_ENTRY_MODE` 入口跳转失效的问题。 ([#10955](https://github.com/nocobase/nocobase/pull/10955)) by @Molunerfinn
+
+- **[evaluators]** 升级 mathjs，修复工作流计算节点的数学表达式沙箱逃逸漏洞。 ([#10984](https://github.com/nocobase/nocobase/pull/10984)) by @mytharcher
+
+- **[server]** 修复插件依赖兼容性检查对 axios 1.20.x 误报不兼容的问题。 ([#11023](https://github.com/nocobase/nocobase/pull/11023)) by @hongboji
+
+- **[前端流引擎]** 修复非管理员角色下 Markdown 中的 Liquid 变量未解析的问题。 ([#11007](https://github.com/nocobase/nocobase/pull/11007)) by @gchust
+
+- **[UI 布局]** 修复 V2 路由权限勾选状态异常，以及保存权限时导致 V1 已有权限丢失的问题。 ([#10957](https://github.com/nocobase/nocobase/pull/10957)) by @katherinehhh
+
+- **[工作流]** 修复工作流嵌套循环中，内层循环的局部变量无法选择循环对象下字段的问题。 ([#10942](https://github.com/nocobase/nocobase/pull/10942)) by @mytharcher
+
+## [v2.2.27](https://github.com/nocobase/nocobase/compare/v2.2.26...v2.2.27) - 2026-10-16
+
+### 🐛 修复
+
+- **[client-v2]** 修复 v2（移动端）通过链接操作跳转后，右滑/浏览器返回直接退出而非逐级返回的问题 ([#10963](https://github.com/nocobase/nocobase/pull/10963)) by @katherinehhh
+
+## [v2.2.26](https://github.com/nocobase/nocobase/compare/v2.2.25...v2.2.26) - 2026-10-15
+
+### 🐛 修复
+
+- **[server]** 修复应用 reload 后雪花主键重复的问题 ([#10911](https://github.com/nocobase/nocobase/pull/10911)) by @2013xile
+
+- **[工作流]** 修复 KingBase 将启用状态和执行次数返回为字符串时，工作流启用状态及是否已执行的判断错误。 ([#10888](https://github.com/nocobase/nocobase/pull/10888)) by @mytharcher
+
+- **[数据源管理]** 修复 v2 关系字段配置中外键无法手动输入的问题，支持输入新名称或选择已有字段。 ([#10915](https://github.com/nocobase/nocobase/pull/10915)) by @katherinehhh
+
+## [v2.2.25](https://github.com/nocobase/nocobase/compare/v2.2.24...v2.2.25) - 2026-10-14
+
+### 🐛 修复
+
+- **[client-v2]** 修复 v2 审批表单子表格中附件无法预览及编辑弹层被遮挡的问题。 ([#10586](https://github.com/nocobase/nocobase/pull/10586)) by @mytharcher
+
+## [v2.2.24](https://github.com/nocobase/nocobase/compare/v2.2.23...v2.2.24) - 2026-10-13
+
+### 🐛 修复
+
+- **[server]** 修复网关对请求中应用名称的校验与状态隔离。 ([#10548](https://github.com/nocobase/nocobase/pull/10548)) by @2013xile
+
+- **[AI 员工]** AI 对话现在会在 OpenAI 两种 API 模式下传递稳定的会话级提示词缓存键，便于兼容网关保持渠道亲和。 ([#10788](https://github.com/nocobase/nocobase/pull/10788)) by @cgyrock
+
+## [v2.2.23](https://github.com/nocobase/nocobase/compare/v2.2.22...v2.2.23) - 2026-10-11
+
+### 🚀 优化
+
+- **[undefined]**
+  - V3 工作流入口文件统一使用 v3- 前缀，并明确跨分支同步检查规则。 ([#10590](https://github.com/nocobase/nocobase/pull/10590)) by @Molunerfinn
+
+  - 新增 NocoBase 3 独立分支工作流的手动 Actions 入口。 ([#10587](https://github.com/nocobase/nocobase/pull/10587)) by @Molunerfinn
+
+### 🐛 修复
+
+- **[database]** 修复 PostgreSQL 下无主键约束的表按多对多等关系字段筛选并按主表字段排序时报 GROUP BY 错误的问题 ([#10582](https://github.com/nocobase/nocobase/pull/10582)) by @cgyrock
+
+- **[client]** 修复 UI 编辑模式下浏览器窗口缩小再恢复后区块设置不显示的问题 ([#10583](https://github.com/nocobase/nocobase/pull/10583)) by @zhangzhonghe
+
+- **[undefined]** 保留 NocoBase 3 迁入独立分支后的 PostgreSQL 和 MySQL 定时检查。 ([#10589](https://github.com/nocobase/nocobase/pull/10589)) by @Molunerfinn
+
+- **[工作流：聚合查询节点]** 修复工作流聚合节点配置关系数据后再次打开时聚合字段消失的问题，并减少关系字段回显时的不必要遍历。 ([#10578](https://github.com/nocobase/nocobase/pull/10578)) by @mytharcher
+
+- **[数据表字段：多对多 (数组)]** 修复在 v2 数据源管理中新建的关系字段无法在区块中配置的问题 ([#10581](https://github.com/nocobase/nocobase/pull/10581)) by @zhangzhonghe
+
+- **[文件管理器]** 修复主应用和子应用中附件直传丢失字段参数、以及自定义文件表忽略字段存储器配置，导致附件回退到默认存储器的问题。 ([#10577](https://github.com/nocobase/nocobase/pull/10577)) by @mytharcher
+
+## [v2.2.22](https://github.com/nocobase/nocobase/compare/v2.2.21...v2.2.22) - 2026-10-08
+
+### 🐛 修复
+
+- **[client-v2]** 修复空 JS 操作项因宽度为零而无法在界面配置模式下打开设置的问题。 ([#10573](https://github.com/nocobase/nocobase/pull/10573)) by @gchust
+
+- **[UI 布局]** 修复新版客户端操作和按钮的弹窗设置缺少弹窗模板选项的问题。 ([#10574](https://github.com/nocobase/nocobase/pull/10574)) by @gchust
+
+## [v2.2.21](https://github.com/nocobase/nocobase/compare/v2.2.20...v2.2.21) - 2026-10-06
+
+### 🐛 修复
+
+- **[client-v2]** 修复空 JS 区块关闭卡片后无法在界面配置模式下重新打开区块设置的问题。 ([#10563](https://github.com/nocobase/nocobase/pull/10563)) by @gchust
+
+- **[通知：电子邮件]** 将 nodemailer、hono、moment 升级至已修复版本。 ([#10569](https://github.com/nocobase/nocobase/pull/10569)) by @2013xile
+
+- **[UI 模板]** 修复删除 UI 模板后，内部模板表出现在添加区块的数据表选项中的问题。 ([#10561](https://github.com/nocobase/nocobase/pull/10561)) by @gchust
+
+## [v2.2.20](https://github.com/nocobase/nocobase/compare/v2.2.19...v2.2.20) - 2026-09-30
+
+### 🎉 新特性
+
+- **[AI 员工]** AI 员工对话响应返回引用的知识库文档 ([#10560](https://github.com/nocobase/nocobase/pull/10560)) by @cgyrock
+
+- **[AI: 知识库]** 为 AI 员工对话响应解析引用的知识库文档 by @cgyrock
+
+### 🐛 修复
+
+- **[create-nocobase-app]** 升级 `js-yaml` 和 `uuid` ([#10555](https://github.com/nocobase/nocobase/pull/10555)) by @2013xile
+
+- **[sdk]** 将 axios 升级至 1.20.0 ([#10566](https://github.com/nocobase/nocobase/pull/10566)) by @2013xile
+
+- **[client-v2]** 修复审批表单中关系字段快速创建弹窗缺少「当前弹窗上级记录」变量的问题 ([#10554](https://github.com/nocobase/nocobase/pull/10554)) by @zhangzhonghe
+
+- **[区块：看板]** 修复在看板中添加 AI 员工操作时区块闪动的问题。 ([#10553](https://github.com/nocobase/nocobase/pull/10553)) by @jiannx
+
+- **[数据源：外部 NocoBase]** 修复 axios 1.20.0 升级导致的类型构建失败 by @2013xile
+
+- **[数据源：外部 Oracle]** 修复 axios 1.20.0 升级暴露的类型错误 by @2013xile
+
+- **[工作流：审批]** 修复审批发起后详情中已隐藏的字段标题重新显示且字段值为空的问题 by @zhangzhonghe
+
+## [v2.2.19](https://github.com/nocobase/nocobase/compare/v2.2.18...v2.2.19) - 2026-09-29
+
+### 🎉 新特性
+
+- **[AI 员工]** 支持将 OpenCode Zen / Go 作为 LLM 服务，自动发送其要求的会话请求头；DeepSeek Flash 系列模型支持图片附件，联网搜索仅对 DeepSeek V4 Pro 开放，避免 Flash 模型静默忽略搜索而返回过时信息 ([#10551](https://github.com/nocobase/nocobase/pull/10551)) by @cgyrock
+
+### 🚀 优化
+
+- **[client-v2]** 表格列快捷编辑：关系字段支持设置数据范围 ([#10547](https://github.com/nocobase/nocobase/pull/10547)) by @katherinehhh
+
+### 🐛 修复
+
+- **[client-v2]** 修复退出登录后换账号登录会显示 404 页面的问题 ([#10549](https://github.com/nocobase/nocobase/pull/10549)) by @zhangzhonghe
+
+- **[操作：批量更新]** 修复批量更新操作提交数据表选项字段中已不存在的配置值的问题。 ([#10540](https://github.com/nocobase/nocobase/pull/10540)) by @jiannx
+
+- **[工作流]** 修复数据库同步时未创建 jobs 状态与 ID 联合索引的问题。 ([#10552](https://github.com/nocobase/nocobase/pull/10552)) by @mytharcher
+
+## [v2.2.18](https://github.com/nocobase/nocobase/compare/v2.2.17...v2.2.18) - 2026-09-25
+
+### 🐛 修复
+
+- **[client]** 修复工作流人工节点表单在同一行排列多个字段时布局报错或无法保留的问题。 ([#10545](https://github.com/nocobase/nocobase/pull/10545)) by @mytharcher
+
+- **[client-v2]** 修复审批表单子表格中的附件和文件关系字段修改无法保存的问题。 ([#10544](https://github.com/nocobase/nocobase/pull/10544)) by @mytharcher
+
+- **[区块：网格卡片]** 修复网格卡片简单分页切换无效的问题，并使每页数量选项与配置的列数保持倍数关系 ([#10541](https://github.com/nocobase/nocobase/pull/10541)) by @jiannx
+
+- **[工作流：聚合查询节点]** 修复聚合查询节点通过对多关联选择关系表后无法选择聚合字段的问题。 ([#10543](https://github.com/nocobase/nocobase/pull/10543)) by @mytharcher
+
+- **[迁移管理]** 将 `decompress` 升级为 `@xhmikosr/decompress` 11.1.4 by @2013xile
+
+## [v2.2.17](https://github.com/nocobase/nocobase/compare/v2.2.16...v2.2.17) - 2026-09-24
+
+### 🐛 修复
+
+- **[client-v2]**
+  - 修复：子表格设置为禁用后，行内字段仍可编辑的问题 ([#10532](https://github.com/nocobase/nocobase/pull/10532)) by @katherinehhh
+
+  - 修复表格快捷编辑中多选下拉收起时弹层被关闭、以及下拉选项遮住提交按钮的问题。 ([#10536](https://github.com/nocobase/nocobase/pull/10536)) by @katherinehhh
+
+- **[部门]** 限制部门用户目录仅对有权限的角色开放 ([#10539](https://github.com/nocobase/nocobase/pull/10539)) by @2013xile
+
+- **[工作流]** 修复工作流用户选择器搜索仅过滤已加载用户的问题，改为通过 API 搜索。 ([#10537](https://github.com/nocobase/nocobase/pull/10537)) by @mytharcher
+
+- **[区块：看板]** 修复现代客户端看板在无筛选条件时，通过顶部按钮新增数据后未自动刷新的问题。 ([#10525](https://github.com/nocobase/nocobase/pull/10525)) by @jiannx
+
+- **[邮件管理]** 修复循环邮件回复关系阻塞邮件同步的问题 by @jiannx
+
+## [v2.2.16](https://github.com/nocobase/nocobase/compare/v2.2.15...v2.2.16) - 2026-09-21
+
+### 🐛 修复
+
+- **[权限控制]** 修复现代客户端角色设置中点击系统权限勾选框右侧空白区域会误切换权限的问题。 ([#10518](https://github.com/nocobase/nocobase/pull/10518)) by @jiannx
+
+- **[区块：评论]** 修复评论专用的编辑、删除、引用并回复操作错误出现在表格行操作配置菜单中的问题。 ([#10519](https://github.com/nocobase/nocobase/pull/10519)) by @jiannx
+
+- **[工作流：审批]** 修复数据保存前触发的审批在退回、重新提交并通过后，业务数据未正确保存的问题。 by @mytharcher
+
+## [v2.2.15](https://github.com/nocobase/nocobase/compare/v2.2.14...v2.2.15) - 2026-09-19
+
+### 🚀 优化
+
+- **[数据源管理]** v2 数据源管理中添加关系字段时，外键支持像 v1 一样从所属数据表的已有字段中下拉选择。 ([#10526](https://github.com/nocobase/nocobase/pull/10526)) by @katherinehhh
+
+### 🐛 修复
+
+- **[flow-engine]** 修复 V2 表单数字精度校验未拦截超出小数位数限制的值的问题。 ([#10512](https://github.com/nocobase/nocobase/pull/10512)) by @katherinehhh
+
+- **[client-v2]** 修复 v2 子表格添加字段前后行高不一致的问题。 ([#10520](https://github.com/nocobase/nocobase/pull/10520)) by @katherinehhh
+
+- **[文件管理器]** 支持知识库文档下载复用文件管理器的统一下载处理逻辑。 ([#10513](https://github.com/nocobase/nocobase/pull/10513)) by @cgyrock
+
+- **[数据源管理]**
+  - 修复 v2 数据源管理中编辑已有反向字段的关系字段时提交报错的问题。 ([#10521](https://github.com/nocobase/nocobase/pull/10521)) by @katherinehhh
+
+  - 修复 v2 数据源编辑器为已有关系字段补建反向字段时，反向关系类型为空导致无法提交的问题。 ([#10511](https://github.com/nocobase/nocobase/pull/10511)) by @katherinehhh
+
+  - 修复 v2 数据源设置中删除字段后，再添加同名字段时错误提示字段名称已存在的问题。 ([#10509](https://github.com/nocobase/nocobase/pull/10509)) by @katherinehhh
+
+- **[AI 员工]**
+  - 固定 AI 会话的时间上下文，改善前端工具执行完成后继续对话时的提示词缓存复用率。 ([#10517](https://github.com/nocobase/nocobase/pull/10517)) by @cgyrock
+
+  - 修复知识库开关关闭且检索字段为空时，AI 员工配置无法保存的问题 ([#10507](https://github.com/nocobase/nocobase/pull/10507)) by @cgyrock
+
+- **[工作流]** 修复 v2 工作流更新节点重新打开后多关系字段赋值消失的问题；关系选择改为保存关联键，并按键加载记录用于回显。 ([#10523](https://github.com/nocobase/nocobase/pull/10523)) by @mytharcher
+
+- **[AI: 知识库]** 优化知识库文档删除操作，使用展示文件名和本地化按钮的模态确认框，并统一使用文件管理器的文档下载逻辑。 by @cgyrock
+
+- **[工作流：审批]** 修复 V2 原生页面中点击相关审批区块的审批任务无法打开审批弹窗的问题。 by @mytharcher
+
+- **[企业微信]** 修复 Origin 末尾带斜杠时，企微授权及回调地址出现重复斜杠的问题。 by @chenzhizdt
+
+## [v2.2.14](https://github.com/nocobase/nocobase/compare/v2.2.13...v2.2.14) - 2026-09-15
+
+### 🚀 优化
+
+- **[企业微信]** 支持配置企微同步邮箱类型，统一全量同步与增量回调的邮箱字段映射。 by @chenzhizdt
+
+### 🐛 修复
+
+- **[server]** 防止通过自定义请求 URL泄露敏感环境变量 ([#10503](https://github.com/nocobase/nocobase/pull/10503)) by @2013xile
+
+- **[数据表字段：自动编码]** 修复自动编码字段配置多个字符集的随机字符模式时校验失败的问题。 ([#10504](https://github.com/nocobase/nocobase/pull/10504)) by @mytharcher
+
+- **[文件管理器]** 将 v2 附件和附件（URL）卡片的删除按钮移至右上角，减少预览时误删附件。 ([#10508](https://github.com/nocobase/nocobase/pull/10508)) by @katherinehhh
+
+- **[AI 员工]** 修复当数据表的角色权限配置了基于当前用户的数据范围时，AI 员工数据查询工具查不到任何记录的问题 ([#10501](https://github.com/nocobase/nocobase/pull/10501)) by @cgyrock
+
+- **[工作流：审批]** 顺序会签中排队等待的审批人不再显示审批处理按钮，并展示等待提示。 by @mytharcher
+
 ## [v2.2.12](https://github.com/nocobase/nocobase/compare/v2.2.11...v2.2.12) - 2026-09-11
 
 ### 🐛 修复

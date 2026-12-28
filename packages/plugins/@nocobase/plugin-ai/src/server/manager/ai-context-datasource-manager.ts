@@ -7,12 +7,11 @@
  * For more information, please refer to: https://www.nocobase.com/agreement.
  */
 
-import { assign, QueryObject, transformFilter } from '@nocobase/utils';
-import { AIContextDatasource } from '../../collections/ai-context-datasource';
+import { assign, QueryObject } from '@nocobase/utils';
 import PluginAIServer from '../plugin';
 import { WorkContext, WorkContextResolveStrategy } from '../types';
 import { Context } from '@nocobase/actions';
-import { checkFilterParams, parseJsonTemplate } from '@nocobase/acl';
+import { checkFilterParams, createUserProvider, parseJsonTemplate } from '@nocobase/acl';
 import type { FieldOptions, ICollection, IRelationField } from '@nocobase/data-source-manager';
 
 function serializeQueryFieldValue(value: unknown): unknown {
@@ -88,13 +87,16 @@ function getQueryFieldOptions(collection: ICollection, field: string): FieldOpti
   }
 }
 
+function getTimezone(ctx: Context): string | undefined {
+  const timezone =
+    ctx?.request?.get?.('x-timezone') ?? ctx?.request?.header?.['x-timezone'] ?? ctx?.req?.headers?.['x-timezone'];
+  return Array.isArray(timezone) ? timezone[0] : timezone || undefined;
+}
+
 export class AIContextDatasourceManager {
   constructor(protected plugin: PluginAIServer) {}
-  async preview(ctx: Context, options: PreviewOptions): Promise<QueryResult | null> {
-    return await this.innerQuery(ctx, { ...options, filter: options.filter ? transformFilter(options.filter) : null });
-  }
 
-  async query(ctx: Context, options: InnerQueryOptions): Promise<QueryResult | null> {
+  async query(ctx: Context, options: DatasourceQueryOptions): Promise<QueryResult | null> {
     return await this.innerQuery(ctx, { ...options, filter: options.filter });
   }
 
@@ -152,7 +154,13 @@ export class AIContextDatasourceManager {
       }
 
       checkFilterParams(collection, can.params?.filter);
-      const parsedParams = can.params ? await parseJsonTemplate(can.params, ctx) : {};
+      const parsedParams = can.params
+        ? await parseJsonTemplate(can.params, {
+            state: ctx.state,
+            timezone: getTimezone(ctx),
+            userProvider: createUserProvider({ db: ctx.db, currentUser: ctx.state?.currentUser }),
+          })
+        : {};
 
       if (parsedParams.appends && options.fields) {
         for (const queryField of options.fields) {
@@ -211,17 +219,19 @@ export class AIContextDatasourceManager {
   }
 }
 
-export type PreviewOptions = Pick<
-  AIContextDatasource,
-  'datasource' | 'collectionName' | 'fields' | 'appends' | 'filter' | 'sort' | 'limit'
-> & { offset?: number };
-
-export type QueryOptions = {
-  id: string;
+export type DatasourceQueryOptions = {
+  datasource: string;
+  collectionName: string;
+  fields?: string[];
+  appends?: string[];
+  filter?: QueryObject | null;
+  sort?: string[];
+  limit: number;
+  offset?: number;
 };
 
 export type QueryResult = {
-  options: InnerQueryOptions;
+  options: DatasourceQueryOptions;
   total: number;
   records: {
     name: string;
@@ -230,6 +240,4 @@ export type QueryResult = {
   }[][];
 };
 
-type InnerQueryOptions = Omit<PreviewOptions, 'filter'> & {
-  filter: QueryObject;
-};
+type InnerQueryOptions = DatasourceQueryOptions;

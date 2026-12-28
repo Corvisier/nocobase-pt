@@ -7,6 +7,7 @@
  * For more information, please refer to: https://www.nocobase.com/agreement.
  */
 
+import { Liquid } from 'liquidjs';
 import { isAstFunctionLike, unwrapAstChainExpression } from '../flow-surfaces/runjs-authoring/ast/bindings';
 import { maskJavaScriptComments } from '../flow-surfaces/runjs-authoring/ast/source';
 import {
@@ -103,6 +104,26 @@ export const MAX_FLOW_MODEL_VARIABLE_TOTAL_STRING_LENGTH = 1024 * 1024;
 const MAX_RUNJS_STATIC_BINDING_WORK = 100_000;
 const STATIC_BINDING_BUDGET_EXHAUSTED = Symbol('static binding budget exhausted');
 
+const markdownLiquid = new Liquid();
+
+function prepareMarkdownVariableSource(content: string): string {
+  try {
+    // Match the translation placeholders handled before Liquid parsing by the client.
+    const template = content.replace(
+      /\{\{\s*t\s*\(\s*(['"])([\s\S]*?)\1\s*(?:,\s*\{\s*ns\s*:\s*(['"])([\s\S]*?)\3\s*\}\s*)?\)\s*\}\}/g,
+      '',
+    );
+    return markdownLiquid
+      .globalFullVariablesSync(template, { partials: false })
+      .filter((path) => path.startsWith('ctx.'))
+      .map((path) => `{{${path}}}`)
+      .join(' ');
+  } catch {
+    // Invalid Liquid cannot be rendered, so it must not grant variable access.
+    return '';
+  }
+}
+
 function getEnumerableDataEntries(value: object) {
   const descriptors = Object.getOwnPropertyDescriptors(value);
   const entries: EnumerableDataEntry[] = [];
@@ -130,13 +151,30 @@ function readDataProperty(value: unknown, key: string): unknown {
   return value && typeof value === 'object' ? Object.getOwnPropertyDescriptor(value, key)?.value : undefined;
 }
 
+function getRegisteredStepUse(registry: unknown, flow: string, step: string) {
+  const steps = readDataProperty(readDataProperty(registry, flow), 'steps');
+  return readDataProperty(readDataProperty(steps, step), 'use');
+}
+
+function isCustomRequestVariablePath(model: unknown, path: readonly string[]) {
+  if (path[path.length - 2] !== 'variablePaths') return false;
+  const [root, flow, step] = path;
+  const registry = readDataProperty(model, 'flowRegistry');
+  if (root === 'flowRegistry' && path.length === 7 && step === 'steps' && path[4] === 'defaultParams') {
+    return getRegisteredStepUse(registry, flow, path[3]) === 'customRequest';
+  }
+  if (root !== 'stepParams' || path.length !== 5) return false;
+  if (readDataProperty(model, 'use') === 'CustomRequestActionModel') {
+    if (flow === 'customRequestClickSettings' && step === 'sendRequest') return true;
+    if (flow === 'customRequestSettings' && step === 'requestConfig') return true;
+  }
+  return getRegisteredStepUse(registry, flow, step) === 'customRequest';
+}
+
 function isPersistedRunJsPath(pathTail: readonly string[], flowRegistry?: unknown) {
   const tail = pathTail.slice(-3);
   if (RUNJS_PATH_SUFFIXES.has(tail.join('.'))) return true;
-  if (tail[0] === 'stepParams') {
-    const steps = readDataProperty(readDataProperty(flowRegistry, tail[1]), 'steps');
-    if (readDataProperty(readDataProperty(steps, tail[2]), 'use') === 'runjs') return true;
-  }
+  if (tail[0] === 'stepParams' && getRegisteredStepUse(flowRegistry, tail[1], tail[2]) === 'runjs') return true;
   const path = pathTail.join('.');
   return (
     /(?:^|\.)linkageRules\.value\.\d+\.actions\.\d+\.params\.value\.\d+\.value$/.test(path) ||
@@ -619,10 +657,17 @@ export function prepareFlowModelVariableSource(
             return { ok: false };
           }
         }
-        const prepared =
-          typeof input === 'string' && !options.isRunJsValuePath && isPersistedRunJsStringPath(pathTail)
-            ? prepareRunJsCode(input, undefined, true)
-            : input;
+        let prepared = input;
+        if (typeof input === 'string' && !options.isRunJsValuePath) {
+          if (Array.isArray(parent) && input.startsWith('ctx.') && isCustomRequestVariablePath(value, pathTail)) {
+            // Custom requests persist bare paths but send templates to variables:resolve.
+            prepared = `{{${input}}}`;
+          } else if (pathTail.join('.') === 'stepParams.markdownBlockSettings.editMarkdown.content') {
+            prepared = prepareMarkdownVariableSource(input);
+          } else if (isPersistedRunJsStringPath(pathTail)) {
+            prepared = prepareRunJsCode(input, undefined, true);
+          }
+        }
         defineTraversalValue(parent, key, prepared);
         continue;
       }

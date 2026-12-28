@@ -17,6 +17,8 @@ import React, { useMemo, useState } from 'react';
 import { useT } from '../../locale';
 import type { PermissionTabProps, Role } from '../../registries';
 
+const DEFAULT_ADMIN_UI_LAYOUT_UID = 'admin-layout-model';
+
 interface DesktopRoutePayload {
   data?: DesktopRouteRecord[];
 }
@@ -39,7 +41,8 @@ function toRouteItems(items: DesktopRouteRecord[] | undefined, parentId?: number
   if (!Array.isArray(items)) {
     return [];
   }
-  return items.map((item) => {
+  const visible = items.filter((item) => !item.hidden);
+  return visible.map((item) => {
     const children = toRouteItems(item.children, item.id);
     return {
       id: item.id,
@@ -95,14 +98,9 @@ export default function DesktopRoutesPermissionsTab(props: PermissionTabProps) {
 
   const routeService = useRequest(
     async () => {
-      const response = await ctx.api.resource('desktopRoutes').list({
-        tree: true,
-        sort: 'sort',
-        paginate: false,
-        filter: {
-          hidden: { $ne: true },
-        },
-      });
+      const response = await ctx.api
+        .resource('desktopRoutes')
+        .listRolePermissionTargets({ layout: DEFAULT_ADMIN_UI_LAYOUT_UID });
       return toPayload(response?.data).data ?? [];
     },
     {
@@ -126,6 +124,7 @@ export default function DesktopRoutesPermissionsTab(props: PermissionTabProps) {
         paginate: false,
         filter: {
           hidden: { $ne: true },
+          'uiLayouts.uid': DEFAULT_ADMIN_UI_LAYOUT_UID,
         },
       });
       return toPayload(response?.data).data?.map((item) => item.id) ?? [];
@@ -139,13 +138,21 @@ export default function DesktopRoutesPermissionsTab(props: PermissionTabProps) {
     },
   );
 
+  const selected = new Set(selectedIds);
+  const allChecked = allIds.length > 0 && allIds.every((id) => selected.has(id));
+  const disabled =
+    !allIds.length ||
+    routeService.loading ||
+    roleRoutesService.loading ||
+    !!routeService.error ||
+    !!roleRoutesService.error;
   const setAll = useMemoizedFn(async () => {
-    if (!roleRoutesResource) {
-      return;
+    if (!roleRoutesResource || disabled) return;
+    if (allChecked) {
+      await roleRoutesResource.remove({ values: allIds });
+    } else {
+      await roleRoutesResource.add({ values: allIds.filter((id) => !selected.has(id)) });
     }
-    const nextIds = selectedIds.length === allIds.length ? [] : allIds;
-    setSelectedIds(nextIds);
-    await roleRoutesResource.set({ values: nextIds });
     await roleRoutesService.refreshAsync();
     ctx.message.success(t('Saved successfully'));
   });
@@ -160,15 +167,17 @@ export default function DesktopRoutesPermissionsTab(props: PermissionTabProps) {
       ? selectedIds.filter((id) => id !== item.id && !descendantIds.includes(id))
       : uniq([...selectedIds, item.id, ...descendantIds]);
 
-    if (item.parentId) {
-      const parent = itemById.get(item.parentId);
-      const selectedSibling = parent?.children?.some((child) => nextIds.includes(child.id));
-      if (checked && !selectedSibling) {
-        nextIds = nextIds.filter((id) => id !== item.parentId);
+    let parent = item.parentId == null ? undefined : itemById.get(item.parentId);
+    while (parent) {
+      if (checked) {
+        if (parent.children?.some((child) => nextIds.includes(child.id))) {
+          break;
+        }
+        nextIds = nextIds.filter((id) => id !== parent.id);
+      } else if (!nextIds.includes(parent.id)) {
+        nextIds.push(parent.id);
       }
-      if (!checked && !nextIds.includes(item.parentId)) {
-        nextIds.push(item.parentId);
-      }
+      parent = parent.parentId == null ? undefined : itemById.get(parent.parentId);
     }
 
     setSelectedIds(nextIds);
@@ -191,14 +200,16 @@ export default function DesktopRoutesPermissionsTab(props: PermissionTabProps) {
       {
         dataIndex: 'accessible',
         title: (
-          <Checkbox checked={!!allIds.length && selectedIds.length === allIds.length} onChange={setAll}>
+          <Checkbox checked={allChecked} disabled={disabled} onChange={setAll}>
             {t('Allow access')}
           </Checkbox>
         ),
-        render: (_, item) => <Checkbox checked={selectedIds.includes(item.id)} onChange={() => toggleItem(item)} />,
+        render: (_, item) => (
+          <Checkbox disabled={disabled} checked={selectedIds.includes(item.id)} onChange={() => toggleItem(item)} />
+        ),
       },
     ],
-    [allIds.length, selectedIds, setAll, t, toggleItem],
+    [allChecked, disabled, selectedIds, setAll, t, toggleItem],
   );
 
   if (!role) {

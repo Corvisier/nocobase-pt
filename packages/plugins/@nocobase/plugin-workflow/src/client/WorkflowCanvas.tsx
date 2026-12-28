@@ -46,6 +46,7 @@ import {
 } from '@nocobase/client';
 import { dayjs } from '@nocobase/utils/client';
 
+import { useWorkflowCopy } from '../shared/useWorkflowCopy';
 import { CanvasContent } from './CanvasContent';
 import { ExecutionStatusColumn } from './components/ExecutionStatus';
 import { ExecutionLink } from './ExecutionLink';
@@ -76,6 +77,7 @@ function ExecutionResourceProvider({ request, filter = {}, ...others }) {
     request: {
       ...request,
       params: {
+        disableDefaultAppends: true,
         ...request?.params,
         filter: {
           ...request?.params?.filter,
@@ -340,7 +342,7 @@ function WorkflowMenu() {
   const { styles } = useStyles();
   const allExecuted = useWorkflowAnyExecuted();
 
-  const onRevision = useCallback(async () => {
+  const { runCopy: onRevision } = useWorkflowCopy(lang('Copying version…'), async () => {
     const {
       data: { data: revision },
     } = await resource.revision({
@@ -352,7 +354,7 @@ function WorkflowMenu() {
     message.success(t('Operation succeeded'));
 
     navigate(getWorkflowDetailPath(revision.id));
-  }, [resource, workflow.id, workflow.key, message, t, navigate]);
+  });
 
   const onDelete = useCallback(async () => {
     const content = workflow.current

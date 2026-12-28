@@ -1369,7 +1369,7 @@ describe('Change with association', async () => {
     });
   });
 
-  it('should reserve filter keys', async () => {
+  it('should keep the original filter values for compound lookup', async () => {
     await adminAgent.resource('roles.resources', 'test-role').create({
       values: [
         {
@@ -1412,10 +1412,68 @@ describe('Change with association', async () => {
       },
     };
     await compose([app.acl.middleware(), checkChangesWithAssociation])(ctx, async () => {});
+    expect(ctx.state.compoundFilterValues).toMatchObject({
+      name: 'test-1',
+      title: 'test title',
+      text: 'test text',
+    });
     expect(ctx.action.params.values).toMatchObject({
       name: 'test-1',
       title: 'test title',
       text: 'test text',
+    });
+  });
+
+  it('does not skip association sanitization for fields named in filterKeys', async () => {
+    await adminAgent.resource('roles.resources', 'test-role').create({
+      values: [
+        {
+          usingActionsConfig: true,
+          name: 'test',
+          actions: [
+            {
+              name: 'create',
+              fields: ['name', 'assoc1'],
+            },
+          ],
+        },
+      ],
+    });
+
+    const user = await db.getRepository('users').create({
+      values: {
+        roles: ['test-role'],
+      },
+    });
+
+    const ctx = app.context;
+    ctx.app = app;
+    ctx.log = app.log;
+    ctx.database = db;
+    ctx.state = {
+      currentUser: user,
+      currentRoles: ['test-role'],
+    };
+    ctx.action = {
+      resourceName: 'test',
+      actionName: 'firstOrCreate',
+      params: {
+        filterKeys: ['name', 'assoc1'],
+        updateAssociationValues: ['assoc1'],
+        values: {
+          name: 'test-1',
+          assoc1: [{ name: 'assoc1-1', title: 'nested title' }],
+        },
+      },
+    };
+    await compose([app.acl.middleware(), checkChangesWithAssociation])(ctx, async () => {});
+    expect(ctx.state.compoundFilterValues).toMatchObject({
+      name: 'test-1',
+      assoc1: [{ name: 'assoc1-1', title: 'nested title' }],
+    });
+    expect(ctx.action.params.values).toMatchObject({
+      name: 'test-1',
+      assoc1: ['assoc1-1'],
     });
   });
 
@@ -1561,6 +1619,7 @@ describe('Change with association', async () => {
           actions: [
             {
               name: 'create',
+              fields: ['assoc3_name', 'title'],
             },
           ],
         },
@@ -1573,21 +1632,26 @@ describe('Change with association', async () => {
       },
     });
     const userAgent = await agent.login(user);
-    await userAgent.resource('test').create({
+    const response = await userAgent.resource('test').create({
       updateAssociationValues: ['assoc3'],
       values: {
         name: 'test-1',
         assoc3: {
           assoc3_name: 'assoc3-1',
-          title: 'assoc1 title',
+          title: 'assoc3 title',
         },
       },
     });
+    expect(response.status).toBe(200);
     const testRecord = await db.getRepository('test').findOne();
     expect(testRecord).toBeDefined();
     expect(testRecord.name).toBe('test-1');
     const assoc3 = await db.getRepository('assoc3').findOne();
-    expect(assoc3).toBeTruthy();
+    expect(assoc3?.toJSON()).toMatchObject({
+      assoc3_name: 'assoc3-1',
+      title: 'assoc3 title',
+      test_name: testRecord.name,
+    });
   });
 
   test('update, create associate record', async () => {
@@ -1613,6 +1677,7 @@ describe('Change with association', async () => {
           actions: [
             {
               name: 'create',
+              fields: ['assoc3_name', 'title'],
             },
           ],
         },
@@ -1637,7 +1702,7 @@ describe('Change with association', async () => {
     const assoc3 = await db.getRepository('assoc3').findOne();
     expect(assoc3).toBeFalsy();
 
-    await userAgent.resource('test').update({
+    const response = await userAgent.resource('test').update({
       filterByTk: testRecord.id,
       updateAssociationValues: ['assoc3'],
       values: {
@@ -1647,7 +1712,12 @@ describe('Change with association', async () => {
         },
       },
     });
-    const assoc32 = await db.getRepository('assoc3').findOne();
-    expect(assoc32).toBeTruthy();
+    expect(response.status).toBe(200);
+    const createdAssoc3 = await db.getRepository('assoc3').findOne();
+    expect(createdAssoc3?.toJSON()).toMatchObject({
+      assoc3_name: 'assoc3-1',
+      title: 'assoc3 title',
+      test_name: testRecord.name,
+    });
   });
 });

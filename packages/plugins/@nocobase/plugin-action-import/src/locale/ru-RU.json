@@ -18,7 +18,7 @@
   "Illegal percentage format": "Недопустимый формат процента",
   "Import": "Импорт",
   "Import Data": "Импортировать данные",
-  "Import action settings": "Import action settings",
+  "Import action settings": "Настройки действия импорта",
   "Import completed": "Импорт завершен",
   "Import explain": "Руководство",
   "Import warnings": "Вы можете импортировать до {{limit}} строк данных за раз, излишки будут проигнорированы.",
@@ -41,7 +41,7 @@
   "Task result": "Результат задачи",
   "To download the failure data": "Скачать данные об ошибках",
   "Total records": "Всего записей",
-  "Unique constraint error, fields:": "Unique constraint error, fields:",
+  "Unique constraint error, fields:": "Ошибка ограничения уникальности, поля:",
   "Updated records": "Обновленные записи",
   "Upload placeholder": "Перетащите файл сюда или нажмите для загрузки.",
   "View result": "Просмотреть результат",
@@ -49,6 +49,7 @@
   "another import action is running, please try again later.": "Действие импорта уже выполняется, попробуйте позже.",
   "can not find value": "Значение не найдено",
   "import-error": "Не удалось импортировать строку {{rowIndex}} данные строки: {{rowData}} причина: {{causeMessage}}",
+  "import-rows-error": "Не удалось импортировать строки с {{rowIndex}} по {{endRowIndex}}, причина: {{causeMessage}}",
   "password is empty": "Пароль пуст",
   "{{successCount}} records have been successfully imported": "{{successCount}} записей успешно импортировано"
 }

@@ -151,9 +151,32 @@ export class PluginUISchemaStorageServer extends Plugin {
         save: async (ctx, next) => {
           const { values } = ctx.action.params;
           const repository = ctx.db.getRepository('flowModels') as FlowModelRepository;
-          const uid = await repository.upsertModel(values);
+          if (String(ctx.action.params.ensureRouteContent) === 'true') {
+            ctx.assert(
+              typeof values?.parentId === 'string' &&
+                values.parentId &&
+                typeof values.use === 'string' &&
+                ['page', 'grid'].includes(values.subKey) &&
+                values.subType === 'object',
+              400,
+              'Expected a page or grid object slot',
+            );
+            ctx.body = await repository.ensureRouteContent(values);
+            return next();
+          }
+          const uid = await repository.upsertModel(values, {
+            updateOnly: String(ctx.action.params.updateOnly) === 'true',
+            requireParent: String(ctx.action.params.requireParent) === 'true',
+          });
+          if (uid === null) {
+            ctx.throw(
+              409,
+              ctx.t('The block or grid has changed or been deleted. Refresh the page before saving again.', {
+                ns: 'flow-engine',
+              }),
+            );
+          }
           ctx.body = uid;
-          // ctx.body = await repository.findModelById(uid);
           await next();
         },
         destroy: async (ctx, next) => {

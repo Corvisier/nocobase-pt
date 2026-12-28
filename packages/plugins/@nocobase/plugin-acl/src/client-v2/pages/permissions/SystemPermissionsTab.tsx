@@ -7,39 +7,22 @@
  * For more information, please refer to: https://www.nocobase.com/agreement.
  */
 
-import { type FlowContext, useFlowContext } from '@nocobase/flow-engine';
+import { useFlowContext } from '@nocobase/flow-engine';
+import { useLatest } from 'ahooks';
 import { Checkbox, Typography, theme } from 'antd';
 import React, { useEffect, useMemo, useState } from 'react';
+import { enabledSystemSnippets } from '../../../common/settings-snippets';
 import { useT } from '../../locale';
-import type { PermissionTabProps, Role } from '../../registries';
+import type { PermissionTabProps } from '../../registries';
 import PluginPermissionsTable from './PluginPermissionsTable';
-import { mergeRoleSnippets } from './utils';
-
-const systemSnippets = ['ui.*', 'pm', 'pm.*', 'app'];
-
-function replaceSystemSnippet(snippets: string[], key: string, checked: boolean) {
-  const next = snippets.filter((snippet) => snippet !== key && snippet !== `!${key}`);
-  next.push(checked ? key : `!${key}`);
-  systemSnippets.forEach((snippet) => {
-    if (!next.includes(snippet) && !next.includes(`!${snippet}`)) {
-      next.push(`!${snippet}`);
-    }
-  });
-  return Array.from(new Set(next));
-}
-
-async function saveSnippets(ctx: FlowContext, role: Role, snippets: string[]) {
-  await ctx.api.resource('roles').update({
-    filterByTk: role.name,
-    values: { snippets },
-  });
-}
+import { mergeRoleSnippets, toRoleSnippetsPayload } from './utils';
 
 export default function SystemPermissionsTab(props: PermissionTabProps) {
   const ctx = useFlowContext();
   const t = useT();
   const { token } = theme.useToken();
   const role = props.activeRole;
+  const currentRole = useLatest(role?.name);
   const [savingKey, setSavingKey] = useState<string>();
   const [snippets, setSnippets] = useState<string[]>(role?.snippets ?? []);
 
@@ -61,7 +44,8 @@ export default function SystemPermissionsTab(props: PermissionTabProps) {
     return <Typography.Text type="secondary">{t('Select a role to configure permissions')}</Typography.Text>;
   }
 
-  const canConfigurePlugins = snippets.includes('pm.*');
+  const enabledSwitches = enabledSystemSnippets(snippets);
+  const canConfigurePlugins = enabledSwitches.includes('pm.*');
 
   return (
     <div
@@ -73,19 +57,32 @@ export default function SystemPermissionsTab(props: PermissionTabProps) {
       }}
     >
       <Typography.Text strong>{t('Configure permissions')}</Typography.Text>
-      <Checkbox.Group value={snippets.filter((snippet) => systemSnippets.includes(snippet))}>
-        <div style={{ display: 'flex', flexDirection: 'column', width: '100%', gap: token.marginXS }}>
+      <Checkbox.Group value={enabledSwitches}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            width: '100%',
+            gap: token.marginXS,
+          }}
+        >
           {options.map((item) => (
             <Checkbox
               key={item.key}
               value={item.key}
               disabled={!!savingKey}
               onChange={async (event) => {
-                const nextSnippets = replaceSystemSnippet(snippets, item.key, event.target.checked);
-                setSnippets(nextSnippets);
+                const enabled = event.target.checked;
                 setSavingKey(item.key);
                 try {
-                  await saveSnippets(ctx, role, nextSnippets);
+                  const response = await ctx.api.resource('roles').setSystemSnippet({
+                    filterByTk: role.name,
+                    values: { snippet: item.key, enabled },
+                  });
+                  if (role.name !== currentRole.current) return;
+                  const nextSnippets = toRoleSnippetsPayload(response.data).data ?? [];
+                  setSnippets(nextSnippets);
                   props.onRoleChange(mergeRoleSnippets(role, nextSnippets));
                   ctx.message.success(t('Saved successfully'));
                 } finally {
@@ -101,7 +98,14 @@ export default function SystemPermissionsTab(props: PermissionTabProps) {
       {canConfigurePlugins ? (
         <>
           <Typography.Text strong>{t('Plugin settings')}</Typography.Text>
-          <PluginPermissionsTable active={props.activeKey === 'general'} role={mergeRoleSnippets(role, snippets)} />
+          <PluginPermissionsTable
+            active={props.activeKey === 'general'}
+            role={mergeRoleSnippets(role, snippets)}
+            onSnippetsChange={(nextSnippets) => {
+              setSnippets(nextSnippets);
+              props.onRoleChange(mergeRoleSnippets(role, nextSnippets));
+            }}
+          />
         </>
       ) : null}
     </div>
